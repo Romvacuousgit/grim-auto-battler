@@ -1,0 +1,816 @@
+{
+ "version": "proposal-03",
+ "enemy_items": [
+  {
+   "id": "gnaw",
+   "name": "Gnaw",
+   "size": 1,
+   "cooldown_s": 3.0,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "gnaw_b",
+   "name": "Gnaw",
+   "size": 1,
+   "cooldown_s": 3.5,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "peck",
+   "name": "Peck",
+   "size": 1,
+   "cooldown_s": 2.0,
+   "effects": [
+    [
+     "damage",
+     2
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "carrion_dive",
+   "name": "Carrion Dive",
+   "size": 2,
+   "cooldown_s": 7.0,
+   "effects": [
+    [
+     "damage",
+     8
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "rusted_blade",
+   "name": "Rusted Blade",
+   "size": 1,
+   "cooldown_s": 4.0,
+   "effects": [
+    [
+     "damage",
+     5
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "grave_shell",
+   "name": "Grave Shell",
+   "size": 1,
+   "cooldown_s": 6.0,
+   "effects": [
+    [
+     "shield",
+     6
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "flail",
+   "name": "Flail",
+   "size": 2,
+   "cooldown_s": 5.0,
+   "effects": [
+    [
+     "damage",
+     8
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "penance_chain",
+   "name": "Penance Chain",
+   "size": 1,
+   "cooldown_s": 8.0,
+   "effects": [
+    [
+     "slow",
+     1,
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "sackcloth",
+   "name": "Sackcloth",
+   "size": 1,
+   "cooldown_s": 7.0,
+   "effects": [
+    [
+     "shield",
+     8
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "fever",
+   "name": "Fever",
+   "size": 1,
+   "cooldown_s": 6.0,
+   "effects": [
+    [
+     "burn",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "censer",
+   "name": "Censer",
+   "size": 2,
+   "cooldown_s": 6.0,
+   "effects": [
+    [
+     "burn",
+     4
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "staff",
+   "name": "Staff",
+   "size": 1,
+   "cooldown_s": 4.0,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "bite",
+   "name": "Bite",
+   "size": 1,
+   "cooldown_s": 2.5,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "lunge",
+   "name": "Lunge",
+   "size": 2,
+   "cooldown_s": 7.0,
+   "effects": [
+    [
+     "damage",
+     8
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "howl",
+   "name": "Howl",
+   "size": 1,
+   "cooldown_s": 9.0,
+   "effects": [
+    [
+     "haste",
+     1,
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "tomb_maul",
+   "name": "Tomb Maul",
+   "size": 3,
+   "cooldown_s": 9.0,
+   "effects": [
+    [
+     "damage",
+     16
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "grave_mantle",
+   "name": "Grave Mantle",
+   "size": 2,
+   "cooldown_s": 8.0,
+   "effects": [
+    [
+     "shield",
+     12
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "knell",
+   "name": "Knell",
+   "size": 1,
+   "cooldown_s": 6.0,
+   "effects": [
+    [
+     "slow",
+     1,
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "dirge_a",
+   "name": "Dirge",
+   "size": 1,
+   "cooldown_s": 4.0,
+   "effects": [
+    [
+     "damage",
+     4
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "dirge_b",
+   "name": "Dirge",
+   "size": 1,
+   "cooldown_s": 4.5,
+   "effects": [
+    [
+     "slow",
+     1,
+     2
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "dirge_c",
+   "name": "Dirge",
+   "size": 1,
+   "cooldown_s": 5.0,
+   "effects": [
+    [
+     "freeze",
+     1,
+     1
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "chorus",
+   "name": "Chorus",
+   "size": 1,
+   "cooldown_s": null,
+   "effects": [],
+   "passives": [
+    [
+     "on_use_charge_adj",
+     1.0
+    ]
+   ],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "pack_a",
+   "name": "Gnawing Pack",
+   "size": 2,
+   "cooldown_s": 3.0,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "pack_b",
+   "name": "Gnawing Pack",
+   "size": 2,
+   "cooldown_s": 3.5,
+   "effects": [
+    [
+     "damage",
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "crown_teeth",
+   "name": "Crown of Teeth",
+   "size": 1,
+   "cooldown_s": 8.0,
+   "effects": [
+    [
+     "haste",
+     1,
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "chain_sweep",
+   "name": "Chain Sweep",
+   "size": 3,
+   "cooldown_s": 8.0,
+   "effects": [
+    [
+     "damage",
+     12
+    ],
+    [
+     "slow",
+     1,
+     3
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "cinder_rain",
+   "name": "Cinder Rain",
+   "size": 2,
+   "cooldown_s": 7.0,
+   "effects": [
+    [
+     "burn",
+     4
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "keys",
+   "name": "Keys of Office",
+   "size": 1,
+   "cooldown_s": 5.0,
+   "effects": [
+    [
+     "damage",
+     4
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "iron_mantle",
+   "name": "Iron Mantle",
+   "size": 2,
+   "cooldown_s": 10.0,
+   "effects": [
+    [
+     "shield",
+     16
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  },
+  {
+   "id": "threshold_gnaw",
+   "name": "Gnaw",
+   "size": 1,
+   "cooldown_s": 3.5,
+   "effects": [
+    [
+     "damage",
+     2
+    ]
+   ],
+   "passives": [],
+   "tier_scale": [
+    1.0,
+    1.67,
+    2.67
+   ]
+  }
+ ],
+ "enemies": [
+  {
+   "id": "N0 Threshold Rat",
+   "hp": 22,
+   "rows": "opening",
+   "passives": [],
+   "board": [
+    {
+     "item": "threshold_gnaw",
+     "slot": 0,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N1 Marsh Rats",
+   "hp": 30,
+   "rows": "1-3",
+   "passives": [],
+   "board": [
+    {
+     "item": "gnaw",
+     "slot": 0,
+     "tier": "bronze"
+    },
+    {
+     "item": "gnaw_b",
+     "slot": 1,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N2 Gibbet Crow",
+   "hp": 26,
+   "rows": "1-3",
+   "passives": [],
+   "board": [
+    {
+     "item": "peck",
+     "slot": 0,
+     "tier": "bronze"
+    },
+    {
+     "item": "carrion_dive",
+     "slot": 1,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N3 Barrow Thrall",
+   "hp": 44,
+   "rows": "1-3",
+   "passives": [],
+   "board": [
+    {
+     "item": "rusted_blade",
+     "slot": 0,
+     "tier": "bronze"
+    },
+    {
+     "item": "grave_shell",
+     "slot": 1,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N4 Chain Penitent",
+   "hp": 70,
+   "rows": "4-11",
+   "passives": [],
+   "board": [
+    {
+     "item": "flail",
+     "slot": 0,
+     "tier": "silver"
+    },
+    {
+     "item": "penance_chain",
+     "slot": 2,
+     "tier": "bronze"
+    },
+    {
+     "item": "sackcloth",
+     "slot": 3,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N5 Blightmonk",
+   "hp": 56,
+   "rows": "4-11",
+   "passives": [],
+   "board": [
+    {
+     "item": "staff",
+     "slot": 0,
+     "tier": "bronze"
+    },
+    {
+     "item": "censer",
+     "slot": 1,
+     "tier": "bronze"
+    },
+    {
+     "item": "fever",
+     "slot": 3,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "N6 Gallows Hound",
+   "hp": 52,
+   "rows": "4-11",
+   "passives": [],
+   "board": [
+    {
+     "item": "bite",
+     "slot": 0,
+     "tier": "silver"
+    },
+    {
+     "item": "lunge",
+     "slot": 1,
+     "tier": "bronze"
+    },
+    {
+     "item": "howl",
+     "slot": 3,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "X1 Barrow Warden",
+   "hp": 120,
+   "rows": "elite",
+   "passives": [
+    [
+     "start_shield",
+     40
+    ]
+   ],
+   "board": [
+    {
+     "item": "tomb_maul",
+     "slot": 0,
+     "tier": "silver"
+    },
+    {
+     "item": "grave_mantle",
+     "slot": 3,
+     "tier": "bronze"
+    },
+    {
+      "item": "knell",
+      "slot": 5,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "X2 Gibbet Choir",
+   "hp": 100,
+   "rows": "elite",
+   "passives": [],
+   "board": [
+    {
+     "item": "dirge_a",
+     "slot": 0,
+     "tier": "silver"
+    },
+    {
+     "item": "chorus",
+     "slot": 1,
+     "tier": "bronze"
+    },
+    {
+     "item": "dirge_b",
+     "slot": 2,
+     "tier": "silver"
+    },
+    {
+     "item": "chorus",
+     "slot": 3,
+     "tier": "bronze"
+    },
+    {
+     "item": "dirge_c",
+     "slot": 4,
+     "tier": "bronze"
+    }
+   ]
+  },
+  {
+   "id": "X3 Rat King",
+   "hp": 105,
+   "rows": "elite",
+   "passives": [
+    [
+     "start_haste_all",
+     4
+    ]
+   ],
+   "board": [
+    {
+     "item": "pack_a",
+     "slot": 0,
+     "tier": "silver"
+    },
+    {
+     "item": "crown_teeth",
+     "slot": 2,
+     "tier": "bronze"
+    },
+    {
+     "item": "pack_b",
+     "slot": 3,
+     "tier": "silver"
+    }
+   ]
+  },
+  {
+   "id": "B Ashen Gaoler",
+   "hp": 160,
+   "rows": "boss",
+   "passives": [
+    [
+     "half_unchained",
+     null
+    ]
+   ],
+   "board": [
+    {
+     "item": "chain_sweep",
+     "slot": 0,
+     "tier": "bronze"
+    },
+    {
+     "item": "keys",
+     "slot": 3,
+     "tier": "bronze"
+    },
+    {
+     "item": "cinder_rain",
+     "slot": 4,
+     "tier": "bronze"
+    },
+    {
+     "item": "iron_mantle",
+     "slot": 6,
+     "tier": "bronze"
+    }
+   ]
+  }
+ ]
+}

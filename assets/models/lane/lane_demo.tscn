@@ -1,0 +1,481 @@
+[gd_scene load_steps=72 format=3]
+
+[ext_resource type="Script" path="res://assets/models/lane/lane_demo.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/textures/backdrop/sky_night.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/textures/backdrop/silhouette_far.png" id="3"]
+[ext_resource type="Texture2D" path="res://assets/textures/backdrop/silhouette_mid.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/textures/backdrop/fog_a.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/textures/backdrop/fog_b.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/stone_paving_dark/stone_paving_dark_albedo.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/stone_paving_dark/stone_paving_dark_normal.jpg" id="8"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/stone_paving_dark/stone_paving_dark_roughness.jpg" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/earth_damp_dark/earth_damp_dark_albedo.jpg" id="10"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/earth_damp_dark/earth_damp_dark_normal.jpg" id="11"]
+[ext_resource type="Texture2D" path="res://assets/textures/pbr/earth_damp_dark/earth_damp_dark_roughness.jpg" id="12"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/torch_b.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/torch_wooden.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/bonfire.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/skull_a.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/skull_b.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/bone.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/ribcage.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/large_bone.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/cauldron.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/coffin-old.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/debris.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/shovel-dirt.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-cross.glb" id="25"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-round.glb" id="26"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-broken.glb" id="27"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-wide.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-bevel.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-cross-large.glb" id="30"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-decorative.glb" id="31"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/gravestone-roof.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/iron-fence.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/iron-fence-damaged.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/crypt-large.glb" id="35"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/crypt-small.glb" id="36"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/fortress_ruin.glb" id="37"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/stone-wall.glb" id="38"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/stone-wall-damaged.glb" id="39"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/pillar-obelisk.glb" id="40"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/pillar-square.glb" id="41"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/column-large.glb" id="42"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/dead_tree_b.glb" id="43"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/dead_tree_kay.glb" id="44"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/pine-fall.glb" id="45"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/pine-fall-crooked.glb" id="46"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/dead_tree_small.glb" id="47"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/cross-wood.glb" id="48"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/cross.glb" id="49"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/grave.glb" id="50"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/lightpost-single.glb" id="51"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/lantern-candle.glb" id="52"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/props/dead_tree_a.glb" id="53"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/rocks.glb" id="54"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/rocks-tall.glb" id="55"]
+[ext_resource type="PackedScene" path="res://assets/models/lane/graveyard/trunk-long.glb" id="56"]
+[ext_resource type="PackedScene" path="res://assets/models/heroes/hero_warrior.glb" id="57"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/skeleton_swordsman.glb" id="58"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/zombie.glb" id="59"]
+[ext_resource type="PackedScene" path="res://assets/models/enemies/demon.glb" id="60"]
+
+[sub_resource type="StandardMaterial3D" id="m_Sky"]
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1.0)
+albedo_texture = ExtResource("2")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_Sky"]
+size = Vector2(76, 38)
+
+[sub_resource type="StandardMaterial3D" id="m_FarSilhouette"]
+shading_mode = 0
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1.0)
+albedo_texture = ExtResource("3")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_FarSilhouette"]
+size = Vector2(100, 25)
+
+[sub_resource type="StandardMaterial3D" id="m_MidSilhouette"]
+shading_mode = 0
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 1.0)
+albedo_texture = ExtResource("4")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_MidSilhouette"]
+size = Vector2(76, 19)
+
+[sub_resource type="StandardMaterial3D" id="m_FogFar"]
+shading_mode = 0
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.9)
+albedo_texture = ExtResource("6")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_FogFar"]
+size = Vector2(90, 22.5)
+
+[sub_resource type="StandardMaterial3D" id="m_FogMid"]
+shading_mode = 0
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.7)
+albedo_texture = ExtResource("5")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_FogMid"]
+size = Vector2(50, 12.5)
+
+[sub_resource type="StandardMaterial3D" id="m_FogNear"]
+shading_mode = 0
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 1, 1, 0.28)
+albedo_texture = ExtResource("6")
+texture_repeat = false
+
+[sub_resource type="QuadMesh" id="q_FogNear"]
+size = Vector2(40, 10)
+
+[sub_resource type="StandardMaterial3D" id="m_lane"]
+albedo_texture = ExtResource("7")
+albedo_color = Color(0.62, 0.6, 0.66, 1)
+roughness_texture = ExtResource("9")
+normal_enabled = true
+normal_texture = ExtResource("8")
+uv1_scale = Vector3(16, 1.4, 1)
+texture_repeat = true
+
+[sub_resource type="StandardMaterial3D" id="m_earth"]
+albedo_texture = ExtResource("10")
+albedo_color = Color(0.62, 0.6, 0.66, 1)
+roughness_texture = ExtResource("12")
+normal_enabled = true
+normal_texture = ExtResource("11")
+uv1_scale = Vector3(34, 26, 1)
+texture_repeat = true
+
+[sub_resource type="BoxMesh" id="b_lane"]
+size = Vector3(46, 0.2, 3.4)
+
+[sub_resource type="PlaneMesh" id="p_earth"]
+size = Vector2(90, 70)
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.32, 0.34, 0.5, 1)
+ambient_light_energy = 0.9
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.18, 0.17, 0.25, 1)
+fog_density = 0.012
+
+[node name="LaneDemo" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Moonlight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.94, 0.17, -0.29, 0, 0.86, 0.51, 0.34, -0.48, 0.81, -6, 10, 6)
+light_color = Color(0.62, 0.68, 1, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 9.5)
+fov = 40.0
+current = true
+
+[node name="Backdrop" type="Node3D" parent="."]
+
+[node name="Sky" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15, -34)
+mesh = SubResource("q_Sky")
+surface_material_override/0 = SubResource("m_Sky")
+cast_shadow = 0
+
+[node name="FarSilhouette" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, -26)
+mesh = SubResource("q_FarSilhouette")
+surface_material_override/0 = SubResource("m_FarSilhouette")
+cast_shadow = 0
+
+[node name="MidSilhouette" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, -17)
+mesh = SubResource("q_MidSilhouette")
+surface_material_override/0 = SubResource("m_MidSilhouette")
+cast_shadow = 0
+
+[node name="FogFar" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -14)
+mesh = SubResource("q_FogFar")
+surface_material_override/0 = SubResource("m_FogFar")
+cast_shadow = 0
+
+[node name="FogMid" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -7.5)
+mesh = SubResource("q_FogMid")
+surface_material_override/0 = SubResource("m_FogMid")
+cast_shadow = 0
+
+[node name="FogNear" type="MeshInstance3D" parent="Backdrop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 2.8)
+mesh = SubResource("q_FogNear")
+surface_material_override/0 = SubResource("m_FogNear")
+cast_shadow = 0
+
+[node name="Ground" type="Node3D" parent="."]
+
+[node name="LaneStrip" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("b_lane")
+surface_material_override/0 = SubResource("m_lane")
+
+[node name="Earth" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -12)
+mesh = SubResource("p_earth")
+surface_material_override/0 = SubResource("m_earth")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="torch_b_0" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -6.4, 0, -1.7)
+
+[node name="Glow_0" type="OmniLight3D" parent="Props/torch_b_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="torch_b_1" parent="Props" instance=ExtResource("13")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 6.4, 0, -1.7)
+
+[node name="Glow_1" type="OmniLight3D" parent="Props/torch_b_1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="torch_wooden_2" parent="Props" instance=ExtResource("14")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 0.2, 0, -2.2)
+
+[node name="Glow_2" type="OmniLight3D" parent="Props/torch_wooden_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="bonfire_3" parent="Props" instance=ExtResource("15")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -1.2, 0, -2.0)
+
+[node name="Glow_3" type="OmniLight3D" parent="Props/bonfire_3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="skull_a_4" parent="Props" instance=ExtResource("16")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -5.2, 0, 1.4)
+
+[node name="skull_b_5" parent="Props" instance=ExtResource("17")]
+transform = Transform3D(0.7660, 0, -0.6428, 0, 1.0000, 0, 0.6428, 0, 0.7660, -1.0, 0, 1.7)
+
+[node name="bone_6" parent="Props" instance=ExtResource("18")]
+transform = Transform3D(0.9063, 0, -0.4226, 0, 1.0000, 0, 0.4226, 0, 0.9063, 5.6, 0, 1.5)
+
+[node name="ribcage_7" parent="Props" instance=ExtResource("19")]
+transform = Transform3D(0.9659, 0, 0.2588, 0, 1.0000, 0, -0.2588, 0, 0.9659, 2.2, 0, 1.9)
+
+[node name="large_bone_8" parent="Props" instance=ExtResource("20")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 6.6, 0, -0.9)
+
+[node name="cauldron_9" parent="Props" instance=ExtResource("21")]
+transform = Transform3D(0.8660, 0, -0.5000, 0, 1.0000, 0, 0.5000, 0, 0.8660, -6.9, 0, -0.6)
+
+[node name="coffin_old_10" parent="Props" instance=ExtResource("22")]
+transform = Transform3D(0.9659, 0, -0.2588, 0, 1.0000, 0, 0.2588, 0, 0.9659, 3.4, 0, -2.5)
+
+[node name="debris_11" parent="Props" instance=ExtResource("23")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -3.6, 0, 1.6)
+
+[node name="shovel_dirt_12" parent="Props" instance=ExtResource("24")]
+transform = Transform3D(0.9397, 0, 0.3420, 0, 1.0000, 0, -0.3420, 0, 0.9397, 4.8, 0, -1.8)
+
+[node name="gravestone_cross_13" parent="Props" instance=ExtResource("25")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -6, 0, -3.0)
+
+[node name="gravestone_round_14" parent="Props" instance=ExtResource("26")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -4.3, 0, -3.195)
+
+[node name="gravestone_broken_15" parent="Props" instance=ExtResource("27")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -2.6, 0, -3.39)
+
+[node name="gravestone_wide_16" parent="Props" instance=ExtResource("28")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -0.3, 0, -3.045)
+
+[node name="gravestone_bevel_17" parent="Props" instance=ExtResource("29")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 2.0, 0, -3.3)
+
+[node name="gravestone_cross_large_18" parent="Props" instance=ExtResource("30")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 3.9, 0, -3.135)
+
+[node name="gravestone_decorative_19" parent="Props" instance=ExtResource("31")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 5.7, 0, -3.4050000000000002)
+
+[node name="gravestone_roof_20" parent="Props" instance=ExtResource("32")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 7.0, 0, -3.15)
+
+[node name="iron_fence_21" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -14, 0, -3.9)
+
+[node name="iron_fence_22" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -12, 0, -3.9)
+
+[node name="iron_fence_damaged_23" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -10, 0, -3.9)
+
+[node name="iron_fence_24" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -8, 0, -3.9)
+
+[node name="iron_fence_25" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -6, 0, -3.9)
+
+[node name="iron_fence_26" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -4, 0, -3.9)
+
+[node name="iron_fence_damaged_27" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -2, 0, -3.9)
+
+[node name="iron_fence_28" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 0, 0, -3.9)
+
+[node name="iron_fence_29" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 2, 0, -3.9)
+
+[node name="iron_fence_30" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 4, 0, -3.9)
+
+[node name="iron_fence_damaged_31" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 6, 0, -3.9)
+
+[node name="iron_fence_32" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 8, 0, -3.9)
+
+[node name="iron_fence_33" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 10, 0, -3.9)
+
+[node name="iron_fence_34" parent="Props" instance=ExtResource("33")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 12, 0, -3.9)
+
+[node name="iron_fence_damaged_35" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 14, 0, -3.9)
+
+[node name="crypt_large_36" parent="Props" instance=ExtResource("35")]
+transform = Transform3D(1.1000, 0, -0.0000, 0, 1.1000, 0, 0.0000, 0, 1.1000, -9.0, 0, -10.0)
+
+[node name="crypt_small_37" parent="Props" instance=ExtResource("36")]
+transform = Transform3D(1.1818, 0, 0.2084, 0, 1.2000, 0, -0.2084, 0, 1.1818, 9.5, 0, -8.0)
+
+[node name="fortress_ruin_38" parent="Props" instance=ExtResource("37")]
+transform = Transform3D(2.2000, 0, -0.0000, 0, 2.2000, 0, 0.0000, 0, 2.2000, 8.0, 0, -17.0)
+
+[node name="stone_wall_39" parent="Props" instance=ExtResource("38")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -5, 0, -6.8)
+
+[node name="stone_wall_damaged_40" parent="Props" instance=ExtResource("39")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -2, 0, -6.8)
+
+[node name="stone_wall_41" parent="Props" instance=ExtResource("38")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 3, 0, -6.8)
+
+[node name="stone_wall_damaged_42" parent="Props" instance=ExtResource("39")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 6, 0, -6.8)
+
+[node name="pillar_obelisk_43" parent="Props" instance=ExtResource("40")]
+transform = Transform3D(1.5000, 0, -0.0000, 0, 1.5000, 0, 0.0000, 0, 1.5000, -3.3, 0, -8.5)
+
+[node name="pillar_square_44" parent="Props" instance=ExtResource("41")]
+transform = Transform3D(1.6000, 0, -0.0000, 0, 1.6000, 0, 0.0000, 0, 1.6000, 2.5, 0, -9.5)
+
+[node name="column_large_45" parent="Props" instance=ExtResource("42")]
+transform = Transform3D(1.4000, 0, -0.0000, 0, 1.4000, 0, 0.0000, 0, 1.4000, 0, 0, -8.6)
+
+[node name="dead_tree_b_46" parent="Props" instance=ExtResource("43")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -13.5, 0, -9.0)
+
+[node name="dead_tree_kay_47" parent="Props" instance=ExtResource("44")]
+transform = Transform3D(1.5000, 0, -0.0000, 0, 1.5000, 0, 0.0000, 0, 1.5000, 3.5, 0, -11.0)
+
+[node name="pine_fall_48" parent="Props" instance=ExtResource("45")]
+transform = Transform3D(1.8000, 0, -0.0000, 0, 1.8000, 0, 0.0000, 0, 1.8000, -5.5, 0, -12.0)
+
+[node name="pine_fall_crooked_49" parent="Props" instance=ExtResource("46")]
+transform = Transform3D(2.0000, 0, -0.0000, 0, 2.0000, 0, 0.0000, 0, 2.0000, 7.5, 0, -13.0)
+
+[node name="dead_tree_small_50" parent="Props" instance=ExtResource("47")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 13.0, 0, -9.5)
+
+[node name="cross_wood_51" parent="Props" instance=ExtResource("48")]
+transform = Transform3D(0.9962, 0, -0.0872, 0, 1.0000, 0, 0.0872, 0, 0.9962, -10, 0, -4.800000000000001)
+
+[node name="cross_wood_52" parent="Props" instance=ExtResource("48")]
+transform = Transform3D(0.9914, 0, -0.1305, 0, 1.0000, 0, 0.1305, 0, 0.9914, -7.5, 0, -4.95)
+
+[node name="cross_wood_53" parent="Props" instance=ExtResource("48")]
+transform = Transform3D(1.0000, 0, 0.0087, 0, 1.0000, 0, -0.0087, 0, 1.0000, -3.5, 0, -4.65)
+
+[node name="cross_54" parent="Props" instance=ExtResource("49")]
+transform = Transform3D(0.9890, 0, 0.1478, 0, 1.0000, 0, -0.1478, 0, 0.9890, 0.5, 0, -5.25)
+
+[node name="cross_55" parent="Props" instance=ExtResource("49")]
+transform = Transform3D(0.9848, 0, 0.1736, 0, 1.0000, 0, -0.1736, 0, 0.9848, 5, 0, -4.800000000000001)
+
+[node name="grave_56" parent="Props" instance=ExtResource("50")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -9.0, 0, -6.0)
+
+[node name="grave_57" parent="Props" instance=ExtResource("50")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 9.0, 0, -6.2)
+
+[node name="lightpost_single_58" parent="Props" instance=ExtResource("51")]
+transform = Transform3D(-1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, -1.0000, 7.5, 0, -5.0)
+
+[node name="Glow_58" type="OmniLight3D" parent="Props/lightpost_single_58"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="lantern_candle_59" parent="Props" instance=ExtResource("52")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -7.8, 0, -4.6)
+
+[node name="Glow_59" type="OmniLight3D" parent="Props/lantern_candle_59"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.3)
+light_color = Color(1, 0.55, 0.2, 1)
+light_energy = 2.2
+omni_range = 7.0
+
+[node name="dead_tree_a_60" parent="Props" instance=ExtResource("53")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -9.8, 0, 4.5)
+
+[node name="dead_tree_b_61" parent="Props" instance=ExtResource("43")]
+transform = Transform3D(0.0000, 0, -1.0000, 0, 1.0000, 0, 1.0000, 0, 0.0000, 11.5, 0, 4.0)
+
+[node name="rocks_62" parent="Props" instance=ExtResource("54")]
+transform = Transform3D(1.8000, 0, -0.0000, 0, 1.8000, 0, 0.0000, 0, 1.8000, -6.8, 0, 4.2)
+
+[node name="rocks_tall_63" parent="Props" instance=ExtResource("55")]
+transform = Transform3D(1.3789, 0, -1.1570, 0, 1.8000, 0, 1.1570, 0, 1.3789, 7.6, 0, 4.6)
+
+[node name="iron_fence_damaged_64" parent="Props" instance=ExtResource("34")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -8.5, 0, 3.4)
+
+[node name="trunk_long_65" parent="Props" instance=ExtResource("56")]
+transform = Transform3D(1.6000, 0, -0.0000, 0, 1.6000, 0, 0.0000, 0, 1.6000, 9.5, 0, 3.2)
+
+[node name="Fighters" type="Node3D" parent="."]
+
+[node name="hero_warrior" parent="Fighters" instance=ExtResource("57")]
+transform = Transform3D(0.0000, 0, -0.9630, 0, 0.9630, 0, 0.9630, 0, 0.0000, -3.2, 0, 0)
+
+[node name="skeleton_swordsman" parent="Fighters" instance=ExtResource("58")]
+transform = Transform3D(0.0000, 0, 1.2680, 0, 1.2680, 0, -1.2680, 0, 0.0000, 1.5, 0, 0)
+
+[node name="zombie" parent="Fighters" instance=ExtResource("59")]
+transform = Transform3D(0.0000, 0, 1.4150, 0, 1.4150, 0, -1.4150, 0, 0.0000, 3.1, 0, 0)
+
+[node name="demon" parent="Fighters" instance=ExtResource("60")]
+transform = Transform3D(0.0000, 0, 0.7230, 0, 0.7230, 0, -0.7230, 0, 0.0000, 4.8, 0, 0)
+

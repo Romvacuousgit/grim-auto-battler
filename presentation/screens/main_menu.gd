@@ -1,0 +1,126 @@
+extends Node
+
+func _ready() -> void:
+	var cap := OS.get_environment("ASHMARCH_CAPTURE")
+	if cap == "class":
+		App.go_class_select()
+		return
+	if cap == "starter":
+		App.prepare(7)
+		App.go_starter()
+		return
+	if cap == "map":
+		_boot_map()
+		return
+	if cap == "board":
+		_boot_board()
+		return
+	if cap == "shop":
+		_boot_shop()
+		return
+	if cap == "combat" or cap == "boss":
+		_boot_fight(cap)
+		return
+	_build()
+
+
+func _build() -> void:
+	_lane()
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.theme = GrimUI.theme()
+	layer.add_child(root)
+	root.add_child(GrimUI.vignette())
+	var panel := Panel.new()
+	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+	panel.offset_right = 460
+	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	root.add_child(panel)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 48
+	box.offset_top = 72
+	box.offset_right = -36
+	box.offset_bottom = -36
+	box.add_theme_constant_override("separation", 16)
+	panel.add_child(box)
+	var title := GrimUI.label("Ashmarch", 64, load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf"), Color(0.28, 0.12, 0.08))
+	box.add_child(title)
+	box.add_child(GrimUI.label("A staff against the barrow dark.", 20, GrimUI.body_font(), Color(0.35, 0.22, 0.14)))
+	box.add_child(HSeparator.new())
+	var begin := GrimUI.button("New Run")
+	begin.pressed.connect(func() -> void:
+		Sfx.click()
+		App.go_class_select()
+	)
+	box.add_child(begin)
+	var credits := GrimUI.button("Credits")
+	credits.pressed.connect(func() -> void:
+		Sfx.click()
+		get_tree().change_scene_to_file("res://presentation/screens/credits.tscn")
+	)
+	box.add_child(credits)
+	var quit := GrimUI.button("Quit")
+	quit.pressed.connect(func() -> void: get_tree().quit())
+	box.add_child(quit)
+	if OS.get_environment("ASHMARCH_CAPTURE") == "menu":
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "menu.png")
+		get_tree().quit()
+
+
+func _lane() -> void:
+	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
+	add_child(lane)
+	for child in lane.get_node("Fighters").get_children():
+		child.queue_free()
+	var mage := UnitAvatar.new()
+	lane.get_node("Fighters").add_child(mage)
+	mage.setup("occultist")
+	mage.position = Vector3(2.4, 0, 0)
+	mage.face_hero()
+
+
+func _boot_map() -> void:
+	App.prepare(11)
+	App.run.choose_starter(App.run.offers[0])
+	App.run.note_victory()
+	while App.run.picks_left > 0:
+		App.run.skip_offer()
+	App.go_map()
+
+
+func _boot_board() -> void:
+	App.prepare(12)
+	App.run.offers = ["cinder_fan", "ember_bolt", "kindling"]
+	App.run.choose_starter("cinder_fan")
+	App.run.note_victory()
+	while App.run.picks_left > 0 and App.run.offers.size() > 0:
+		App.run.take_offer(App.run.offers[0])
+	App.run.open_board()
+	App.go_board()
+
+
+func _boot_shop() -> void:
+	App.prepare(13)
+	App.run.choose_starter(App.run.offers[0])
+	App.run.note_victory()
+	while App.run.phase == "reward":
+		App.run.skip_offer()
+	App.run.gold = 80
+	App.run._roll_shop()
+	App.run.phase = "shop"
+	App.go_shop()
+
+
+func _boot_fight(kind: String) -> void:
+	App.prepare(15)
+	App.run.offers = ["ember_bolt", "seeker", "kindling"]
+	App.run.choose_starter("ember_bolt")
+	if kind == "boss":
+		App.run.phase = "fight"
+		App.run.pending_enemy = str(Catalog.rules["boss_enemy"])
+	App.go_battle()

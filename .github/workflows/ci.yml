@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -O godot.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          sudo mv Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Import
+        run: godot --headless --audio-driver Dummy --import --path . --quit
+      - name: Run GUT
+        run: |
+          set -o pipefail
+          godot --headless --audio-driver Dummy --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit -glog=1 | tee /tmp/gut.txt
+          grep -q "All tests passed" /tmp/gut.txt
+
+  export-windows:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.8
+        run: |
+          wget -q "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -O godot.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          sudo mv Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+      - name: Install export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.8.stable"
+          wget -q "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz" -O templates.tpz
+          unzip -q templates.tpz
+          mv templates/* "$HOME/.local/share/godot/export_templates/4.8.stable/"
+          printf '4.8.stable\n' > "$HOME/.local/share/godot/export_templates/4.8.stable/version.txt"
+      - name: Import and export
+        run: |
+          godot --headless --audio-driver Dummy --import --path . --quit
+          mkdir -p build/windows
+          godot --headless --audio-driver Dummy --path . --export-release "Windows Desktop" build/windows/Ashmarch.exe
+          test -f build/windows/Ashmarch.exe
+          cd build/windows && zip -q -r ../Ashmarch-windows.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ashmarch-windows
+          path: build/Ashmarch-windows.zip
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/Ashmarch-windows.zip

@@ -1,0 +1,90 @@
+{
+  "starter_offer_count": 3,
+  "start_gold": 50,
+  "hero_hp": 90,
+  "opening_enemy": "N0 Threshold Rat",
+  "boss_enemy": "B Ashen Gaoler",
+  "opening_reward_picks": 2,
+  "opening_gold": 10,
+  "levels": [
+    {"level": 1, "xp_total": 0, "slots": 5, "stash": 4},
+    {"level": 2, "xp_total": 30, "slots": 6, "stash": 4},
+    {"level": 3, "xp_total": 70, "slots": 7, "stash": 5},
+    {"level": 4, "xp_total": 120, "slots": 8, "stash": 5},
+    {"level": 5, "xp_total": 180, "slots": 9, "stash": 6},
+    {"level": 6, "xp_total": 250, "slots": 10, "stash": 6},
+    {"level": 7, "xp_total": 330, "slots": 10, "stash": 7}
+  ],
+  "xp": {
+    "opening": 10,
+    "easy": 10,
+    "hard": 12,
+    "elite": 18,
+    "boss": 30,
+    "pvp": 15,
+    "tithe": 12
+  },
+  "gold": {
+    "opening": 10,
+    "easy": [8, 14],
+    "hard": [12, 18],
+    "elite": [22, 30],
+    "boss": 60,
+    "pvp_win": 25,
+    "tithe": 25,
+    "reliquary_decline": 20,
+    "toll": 20
+  },
+  "pvp": {
+    "loss_hp_percent": 15,
+    "win_gold": 25,
+    "xp": 15,
+    "budget_base": 40,
+    "budget_per_act": 30,
+    "budget_per_level": 15,
+    "hp_base": 90,
+    "hp_per_act": 10,
+    "hp_per_level": 5
+  },
+  "shop": {
+    "mage": 4,
+    "neutral": 2,
+    "reroll_base": 8,
+    "reroll_step": 4
+  },
+  "trainer": {
+    "inscribe_base": 25,
+    "inscribe_per_level": 10,
+    "mend_percent": 15
+  },
+  "rest_heal_percent": 30,
+  "enchantments": [
+    {"id": "kindled", "name": "Kindled", "text": "On use: Burn 2", "op": "burn", "n": 2, "ms": 0},
+    {"id": "chilled", "name": "Chilled", "text": "On use: Slow one enemy item for 1s", "op": "slow", "n": 1, "ms": 1000},
+    {"id": "gilded", "name": "Gilded", "text": "On use: Shield 3", "op": "shield", "n": 3, "ms": 0}
+  ],
+  "ghost_archetypes": [
+    {"id": "ashen_novice", "name": "The Ashen Novice", "items": ["kindling", "tether", "ember_bolt", "cinder_fan"]},
+    {"id": "pale_warden", "name": "The Pale Warden", "items": ["hedge_ward", "rime_shard", "iron_buckler", "healing_draught"]},
+    {"id": "bellringer", "name": "The Bellringer", "items": ["rime_shard", "cold_snap", "seeker", "quickening"]}
+  ],
+  "map": {
+    "route_rows": 12,
+    "trainer_row": 7,
+    "boss_row": 13,
+    "pvp_row": 14,
+    "rest_min": 2,
+    "rest_max": 6,
+    "shop_min": 2,
+    "shop_max": 4,
+    "elite_count": 3,
+    "special_count": 3,
+    "mystery_count": 8,
+    "easy_rows": 3
+  },
+  "easy_enemies": ["N1 Marsh Rats", "N2 Gibbet Crow", "N3 Barrow Thrall"],
+  "hard_enemies": ["N4 Chain Penitent", "N5 Blightmonk", "N6 Gallows Hound"],
+  "elite_enemies": ["X1 Barrow Warden", "X2 Gibbet Choir", "X3 Rat King"],
+  "special_kinds": ["tithe", "cache", "reliquary", "toll"],
+  "starter_only": ["gravewood_wand", "pilgrims_staff"]
+}
