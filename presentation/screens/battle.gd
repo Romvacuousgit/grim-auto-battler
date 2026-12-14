@@ -104,6 +104,12 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "prefight.png")
 		get_tree().quit()
+	if cap == "skillbar":
+		_fighting = false
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "skillbar.png")
+		get_tree().quit()
 	if cap == "echo":
 		_fighting = false
 		await RenderingServer.frame_post_draw
@@ -178,6 +184,9 @@ func _place_duel(divider: Control) -> void:
 	divider.size = Vector2(board_size.x, gap)
 	_enemy_portrait.position = Vector2((view.x - _enemy_portrait.size.x) * 0.5, 0)
 	_hero_portrait.position = Vector2((view.x - _hero_portrait.size.x) * 0.5, view.y - portrait_h)
+	var skills := GrimUI.skill_bar()
+	skills.position = _hero_portrait.position + Vector2(_hero_portrait.size.x + 12, 40)
+	_hero_portrait.get_parent().add_child(skills)
 
 
 func _refresh() -> void:

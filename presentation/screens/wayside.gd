@@ -28,6 +28,18 @@ func _ready() -> void:
 	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(panel)
 	match run.phase:
+		"skill_pick":
+			_title(panel, "At the fire" if App.run.skill_next == "map" else "The elite's lesson")
+			_body(panel, "Learn one. It stays for the run and takes no slot.")
+			var y := 160.0
+			for skill_id in App.run.skill_offers:
+				var info := Catalog.skill_row(str(skill_id))
+				var captured := str(skill_id)
+				_button(panel, "%s  —  %s" % [str(info.get("name", skill_id)), str(info.get("text", ""))], Vector2(40, y), func() -> void:
+					App.run.learn_skill(captured)
+					App.follow_phase()
+				)
+				y += 70
 		"reward":
 			_title(panel, "What the dead leave")
 			_body(panel, run.offer_note if run.offer_note != "" else "Take one.")
@@ -46,23 +58,11 @@ func _ready() -> void:
 				App.go_map()
 			)
 		"trainer":
-			_title(panel, "The skill trainer")
-			_body(panel, "Hone, inscribe, or mend. One choice.")
-			_button(panel, "Hone  (upgrade one tier)", Vector2(40, 170), func() -> void:
-				if run.board.is_empty():
-					return
-				run.hone((run.board[0] as ItemState).uid)
-				App.follow_phase()
-			)
-			_button(panel, "Inscribe Kindled  (%d g)" % run.inscribe_cost(), Vector2(40, 240), func() -> void:
-				if run.board.is_empty():
-					return
-				run.inscribe((run.board[0] as ItemState).uid, "kindled")
-				App.follow_phase()
-			)
-			_button(panel, "Mend  (heal %d%%)" % int(Catalog.rules["trainer"]["mend_percent"]), Vector2(40, 310), func() -> void:
-				run.mend()
-				App.go_map()
+			_title(panel, "The Whetstone")
+			_body(panel, "Choose one item. Diamond will not take the stone.")
+			_button(panel, "Open the board", Vector2(40, 200), func() -> void:
+				run.phase = "upgrade"
+				App.go_board()
 			)
 		"special":
 			_special(panel)
@@ -74,8 +74,10 @@ func _ready() -> void:
 				run.phase = "map"
 				App.go_map()
 			)
-			_button(panel, "Heal 10", Vector2(40, 270), func() -> void:
-				run.hp = mini(run.max_hp, run.hp + 10)
+			_button(panel, "A roadside trick", Vector2(40, 270), func() -> void:
+				var offered: Array = run._roll_skill_ids(1)
+				if not offered.is_empty():
+					run.skills.append(offered[0])
 				run.phase = "map"
 				App.go_map()
 			)
@@ -92,13 +94,13 @@ func _ready() -> void:
 			_button(panel, "Continue", Vector2(40, 200), func() -> void: App.go_map())
 	if run.phase == "rest" or run.phase == "trainer":
 		var who := "zombie" if run.phase == "rest" else "skeleton_swordsman"
-		var named := "The sleeper" if run.phase == "rest" else "The trainer"
+		var named := "The sleeper" if run.phase == "rest" else "The Whetstone"
 		var portrait := PortraitFrame.new()
 		root.add_child(portrait)
 		portrait.setup(who, named, true)
 		portrait.position = Vector2(920, 120)
 	var cap := OS.get_environment("ASHMARCH_CAPTURE")
-	if cap == "rest" or cap == "trainer":
+	if cap == "rest" or cap == "trainer" or cap == "elite":
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "%s.png" % cap)

@@ -7,13 +7,13 @@
   "opening_reward_picks": 2,
   "opening_gold": 10,
   "levels": [
-    {"level": 1, "xp_total": 0, "slots": 5, "stash": 4},
-    {"level": 2, "xp_total": 30, "slots": 6, "stash": 4},
-    {"level": 3, "xp_total": 70, "slots": 7, "stash": 5},
-    {"level": 4, "xp_total": 120, "slots": 8, "stash": 5},
-    {"level": 5, "xp_total": 180, "slots": 9, "stash": 6},
-    {"level": 6, "xp_total": 250, "slots": 10, "stash": 6},
-    {"level": 7, "xp_total": 330, "slots": 10, "stash": 7}
+    {"level": 1, "xp_total": 0, "slots": 5, "stash": 10},
+    {"level": 2, "xp_total": 30, "slots": 6, "stash": 10},
+    {"level": 3, "xp_total": 70, "slots": 7, "stash": 10},
+    {"level": 4, "xp_total": 120, "slots": 8, "stash": 10},
+    {"level": 5, "xp_total": 180, "slots": 9, "stash": 10},
+    {"level": 6, "xp_total": 250, "slots": 10, "stash": 10},
+    {"level": 7, "xp_total": 330, "slots": 10, "stash": 10}
   ],
   "xp": {
     "opening": 10,
@@ -50,7 +50,8 @@
     "mage": 4,
     "neutral": 2,
     "reroll_base": 8,
-    "reroll_step": 4
+    "reroll_step": 4,
+    "skill_count": 3
   },
   "trainer": {
     "inscribe_base": 25,

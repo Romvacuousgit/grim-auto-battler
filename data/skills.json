@@ -1,0 +1,23 @@
+{
+  "skills": [
+    {"id": "grave_edge", "name": "Grave Edge", "rarity": "common", "price": 16, "icon": "bolt", "text": "+2 damage on every damaging item.", "effects": [{"op": "damage_add", "n": 2}]},
+    {"id": "cinder_oath", "name": "Cinder Oath", "rarity": "common", "price": 16, "icon": "burn", "text": "+2 Burn on every burning item.", "effects": [{"op": "burn_add", "n": 2}]},
+    {"id": "ward_thread", "name": "Ward Thread", "rarity": "common", "price": 16, "icon": "ward", "text": "+2 Shield on every shielding item.", "effects": [{"op": "shield_add", "n": 2}]},
+    {"id": "barrow_vitality", "name": "Barrow Vitality", "rarity": "common", "price": 18, "icon": "ward", "text": "+20 maximum life.", "effects": [{"op": "max_hp", "n": 20}]},
+    {"id": "measured_cast", "name": "Measured Cast", "rarity": "common", "price": 18, "icon": "haste", "text": "Every item's cooldown is 0.25s shorter.", "effects": [{"op": "cooldown_cut_ms", "n": 250}]},
+    {"id": "left_pyre", "name": "Left Pyre", "rarity": "uncommon", "price": 28, "icon": "burn", "text": "Your leftmost item also inflicts 5 Burn.", "effects": [{"op": "leftmost_burn", "n": 5}]},
+    {"id": "opening_pyre", "name": "Opening Pyre", "rarity": "uncommon", "price": 30, "icon": "burn", "text": "At the start of combat, Burn the enemy for 10.", "effects": [{"op": "start_burn", "n": 10}]},
+    {"id": "first_ward", "name": "First Ward", "rarity": "uncommon", "price": 26, "icon": "ward", "text": "Start combat with 8 Shield.", "effects": [{"op": "start_shield", "n": 8}]},
+    {"id": "quick_hands", "name": "Quick Hands", "rarity": "uncommon", "price": 30, "icon": "haste", "text": "Every item's cooldown is 0.5s shorter.", "effects": [{"op": "cooldown_cut_ms", "n": 500}]},
+    {"id": "cold_memory", "name": "Cold Memory", "rarity": "uncommon", "price": 28, "icon": "frost", "text": "Your rightmost item also freezes for 2s.", "effects": [{"op": "rightmost_freeze", "n": 1, "ms": 2000}]},
+    {"id": "staff_haste", "name": "Staff Haste", "rarity": "uncommon", "price": 28, "icon": "haste", "text": "Your items start combat hasted for 2s.", "effects": [{"op": "start_haste_s", "n": 2}]},
+    {"id": "neighbor_spite", "name": "Neighbor Spite", "rarity": "rare", "price": 44, "icon": "bolt", "text": "Items adjacent to your leftmost deal +2 damage.", "effects": [{"op": "adjacent_damage", "n": 2}]},
+    {"id": "iron_oath", "name": "Iron Oath", "rarity": "uncommon", "price": 30, "icon": "ward", "text": "+4 Shield on every shielding item.", "effects": [{"op": "shield_add", "n": 4}]},
+    {"id": "deep_burn", "name": "Deep Burn", "rarity": "rare", "price": 44, "icon": "burn", "text": "+4 Burn on every burning item.", "effects": [{"op": "burn_add", "n": 4}]},
+    {"id": "killing_frost", "name": "Killing Frost", "rarity": "rare", "price": 46, "icon": "frost", "text": "Your rightmost item also freezes for 3s.", "effects": [{"op": "rightmost_freeze", "n": 1, "ms": 3000}]},
+    {"id": "grave_bulk", "name": "Grave Bulk", "rarity": "rare", "price": 42, "icon": "ward", "text": "+40 maximum life.", "effects": [{"op": "max_hp", "n": 40}]},
+    {"id": "ember_creed", "name": "Ember Creed", "rarity": "rare", "price": 46, "icon": "bolt", "text": "+4 damage on every damaging item.", "effects": [{"op": "damage_add", "n": 4}]},
+    {"id": "last_guard", "name": "Last Guard", "rarity": "rare", "price": 44, "icon": "ward", "text": "Your rightmost item also grants 6 Shield.", "effects": [{"op": "rightmost_shield", "n": 6}]},
+    {"id": "slow_hex", "name": "Slow Hex", "rarity": "uncommon", "price": 28, "icon": "frost", "text": "Your leftmost item also slows for 2s.", "effects": [{"op": "leftmost_slow", "n": 1, "ms": 2000}]}
+  ]
+}

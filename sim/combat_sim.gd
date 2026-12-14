@@ -172,6 +172,15 @@ static func _open_fight(state: Dictionary) -> void:
 					body.shield += int(passive["n"])
 		if spell_boost > 0:
 			pass
+	for fighter in [state["hero"], state["enemy"]]:
+		var body: Fighter = fighter
+		for passive in body.extra_passives:
+			if str(passive["op"]) == "start_burn":
+				for other in [state["hero"], state["enemy"]]:
+					var foe: Fighter = other
+					if foe.id != body.id and foe.alive:
+						foe.burn += int(passive["n"])
+						foe.burn_source = body.id
 
 
 static func _overtime(state: Dictionary, events: Array) -> void:

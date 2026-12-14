@@ -38,7 +38,7 @@ static func generate(seed_value: int, act: int = 1) -> Dictionary:
 				"type": "fight", "enemy_id": "", "special": "", "links": [],
 			}
 	_link(nodes)
-	_assign(nodes, rng, rules, full_rest, seed_value)
+	_assign(nodes, rng, rules, full_rest, seed_value, act)
 	return {"act": act, "seed": seed_value, "full_rest_row": full_rest, "nodes": nodes}
 
 
@@ -156,7 +156,7 @@ static func _link(nodes: Dictionary) -> void:
 				(nodes[best]["links"] as Array).append(other_id)
 
 
-static func _assign(nodes: Dictionary, rng: RngStream, rules: Dictionary, full_rest: bool, seed_value: int) -> void:
+static func _assign(nodes: Dictionary, rng: RngStream, rules: Dictionary, full_rest: bool, seed_value: int, act: int) -> void:
 	for id in nodes.keys():
 		var node: Dictionary = nodes[id]
 		var row := int(node["row"])
@@ -199,6 +199,53 @@ static func _assign(nodes: Dictionary, rng: RngStream, rules: Dictionary, full_r
 			var pool: Array = easy if int(node["row"]) <= int(rules["easy_rows"]) else hard
 			if str(node["enemy_id"]) == "":
 				node["enemy_id"] = str(pool[rng.next_index(pool.size())])
+	_stamp_fights(nodes, seed_value, act)
+
+
+static func _stamp_fights(nodes: Dictionary, seed_value: int, act: int) -> void:
+	for id in nodes.keys():
+		var node: Dictionary = nodes[id]
+		var kind := str(node["type"])
+		if kind != "fight" and kind != "elite" and kind != "boss":
+			continue
+		if kind == "boss":
+			var echo := EchoStore.load_echo(act)
+			if echo.is_empty():
+				var guardian := Catalog.make_enemy(str(Catalog.rules["boss_enemy"]), 1, null, int(node["row"]), act)
+				_store_fight(node, guardian, false)
+			else:
+				node["enemy_id"] = "echo"
+				node["spectral"] = true
+				node["fight_name"] = str(echo.get("display_name", "Your Echo"))
+				node["fight_hp"] = int(echo.get("hp", echo.get("max_hp", 1)))
+				node["portrait"] = "wraith"
+				var pieces: Array = []
+				var preview: Array = []
+				for row in echo.get("board", []):
+					var made := Catalog.make_item(str(row["item"]), str(row["tier"]), int(row["slot"]), 1)
+					pieces.append({"item": made.card_id, "tier": made.tier_name, "slot": int(row["slot"])})
+					preview.append({"name": made.card_name, "tier": made.tier_name})
+				node["pieces"] = pieces
+				node["preview_items"] = preview
+			continue
+		var roll := RngStream.new()
+		roll.set_seed(seed_value * 1000 + int(node["row"]) * 17 + int(node["col"]))
+		var foe := Catalog.make_enemy(str(node["enemy_id"]), 1, roll, int(node["row"]), act)
+		_store_fight(node, foe, false)
+
+
+static func _store_fight(node: Dictionary, foe: Fighter, spectral: bool) -> void:
+	node["fight_name"] = foe.fighter_name
+	node["fight_hp"] = foe.max_hp
+	node["spectral"] = spectral
+	var pieces: Array = []
+	var preview: Array = []
+	for item in foe.items:
+		var card: ItemState = item
+		pieces.append({"item": card.card_id, "tier": card.tier_name, "slot": card.slot})
+		preview.append({"name": card.card_name, "tier": card.tier_name})
+	node["pieces"] = pieces
+	node["preview_items"] = preview
 
 
 static func _place(nodes: Dictionary, rng: RngStream, kind: String, count: int, rows: Array) -> void:

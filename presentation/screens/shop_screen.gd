@@ -6,6 +6,7 @@ var _ghost: CardView
 var _drag_index := -1
 var _drag_item: ItemState
 var _drag_from := Vector2.ZERO
+var _drag_grab := Vector2.ZERO
 var _note: Label
 
 
@@ -72,7 +73,7 @@ func _ready() -> void:
 		tag.add_child(price)
 		x += card.size.x + 14
 	var bin := SellBin.new()
-	bin.position = Vector2(1040, 340)
+	bin.position = Vector2(1040, 520)
 	root.add_child(bin)
 	_note = GrimUI.cream("", 18)
 	_note.position = Vector2(240, 668)
@@ -98,6 +99,26 @@ func _ready() -> void:
 		App.go_map()
 	)
 	root.add_child(leave)
+	var shelf := GrimUI.cream("Skills", 20, GrimUI.title_font())
+	shelf.position = Vector2(1040, 250)
+	root.add_child(shelf)
+	var sy := 282.0
+	for index in App.run.shop_skills.size():
+		var row: Dictionary = App.run.shop_skills[index]
+		var buy := GrimUI.button("%s  %d" % [str(row["name"]), int(row["price"])], 220)
+		buy.position = Vector2(1020, sy)
+		buy.tooltip_text = str(row["text"])
+		var which := index
+		buy.pressed.connect(func() -> void:
+			var err := App.run.buy_skill(which)
+			if err == "":
+				App.go_shop()
+		)
+		root.add_child(buy)
+		sy += 58
+	var skills := GrimUI.skill_bar()
+	skills.position = Vector2(24, 220)
+	root.add_child(skills)
 	if OS.get_environment("ASHMARCH_CAPTURE") == "shop":
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -111,7 +132,8 @@ func _ware_input(event: InputEvent, index: int, item: ItemState, card: CardView)
 	if event.pressed:
 		_drag_index = index
 		_drag_item = item
-		_drag_from = card.global_position
+		_drag_from = event.global_position
+		_drag_grab = event.global_position - card.global_position
 		_ghost = CardView.new()
 		_ghost.setup(item)
 		_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -127,7 +149,7 @@ func _process(_delta: float) -> void:
 	if _ghost == null or _drag_item == null or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		return
 	var mouse := get_viewport().get_mouse_position()
-	_ghost.global_position = mouse - _ghost.size * 0.3
+	_ghost.global_position = mouse - _drag_grab
 	var target := _loadout.drop_target(mouse)
 	var slot := int(target.get("slot", -1))
 	var zone := str(target.get("zone", ""))

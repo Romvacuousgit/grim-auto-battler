@@ -12,7 +12,7 @@ func _ready() -> void:
 	if cap == "map":
 		_boot_map()
 		return
-	if cap == "rest" or cap == "trainer" or cap == "reward":
+	if cap == "rest" or cap == "trainer" or cap == "reward" or cap == "elite" or cap == "upgrade":
 		_boot_wayside(cap)
 		return
 	if cap == "prefight":
@@ -29,6 +29,12 @@ func _ready() -> void:
 		return
 	if cap == "shop":
 		_boot_shop()
+		return
+	if cap == "skillbar":
+		_boot_skillbar()
+		return
+	if cap == "stash":
+		_boot_board()
 		return
 	if cap == "combat" or cap == "boss":
 		_boot_fight(cap)
@@ -134,9 +140,34 @@ func _boot_wayside(kind: String) -> void:
 	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
 	if kind == "reward":
 		App.run.note_victory()
+		App.go_wayside()
+	elif kind == "rest":
+		App.run.skill_offers = App.run._roll_skill_ids(3)
+		App.run.skill_next = "map"
+		App.run.phase = "skill_pick"
+		App.go_wayside()
+	elif kind == "elite":
+		App.run.skill_offers = App.run._roll_skill_ids(3)
+		App.run.skill_next = "reward"
+		App.run.offers = App.run._reward_offers(1)
+		App.run.phase = "skill_pick"
+		App.go_wayside()
+	elif kind == "upgrade":
+		App.run.phase = "upgrade"
+		App.go_board()
 	else:
 		App.run.phase = kind
-	App.go_wayside()
+		App.go_wayside()
+
+
+func _boot_skillbar() -> void:
+	App.prepare(15)
+	App.run.offers = [{"item_id": "ember_bolt", "tier": "bronze"}, {"item_id": "seeker", "tier": "bronze"}, {"item_id": "kindling", "tier": "bronze"}]
+	App.run.choose_starter("ember_bolt")
+	App.run.skills = ["grave_edge", "opening_pyre", "barrow_vitality"]
+	App.run.phase = "fight"
+	App.run.pending_enemy = str(Catalog.rules["opening_enemy"])
+	App.go_battle()
 
 
 func _boot_prefight() -> void:
@@ -205,6 +236,8 @@ func _boot_shop() -> void:
 		App.run.skip_offer()
 	App.run.gold = 80
 	App.run._roll_shop()
+	App.run.shop_skills = App.run._roll_skill_shelf()
+	App.run.skills = ["grave_edge"]
 	App.run.phase = "shop"
 	App.go_shop()
 

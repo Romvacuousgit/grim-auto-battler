@@ -5,6 +5,7 @@ var _panel: Panel
 var _title: Label
 var _body: Label
 var pinned := false
+var upgrade_preview := false
 
 
 func _ready() -> void:
@@ -39,7 +40,13 @@ func show_item(item: ItemState, anchor: Rect2) -> void:
 	if sps > 0.0:
 		rates += "\n%.1f shield / s" % sps
 	_title.text = item.card_name
-	_body.text = "%s  ·  %d slot%s  ·  %s%s\n%s\n%s" % [
+	var extra := ""
+	if upgrade_preview and item.tier < 3:
+		var nxt := Catalog.make_item(item.card_id, Catalog.tier_name(item.tier + 1), 0, 0)
+		extra = "\n\nNext, %s:\n%s" % [nxt.tier_name.capitalize(), nxt.rule]
+	elif upgrade_preview:
+		extra = "\n\nAlready diamond."
+	_body.text = "%s  ·  %d slot%s  ·  %s%s\n%s\n%s%s" % [
 		item.tier_name.capitalize(),
 		item.size,
 		"" if item.size == 1 else "s",
@@ -47,7 +54,9 @@ func show_item(item: ItemState, anchor: Rect2) -> void:
 		rates,
 		item.rule,
 		item.flavor,
+		extra,
 	]
+	_panel.size.y = 280 if extra != "" else 210
 	_panel.visible = true
 	_panel.position = _clear_of(anchor)
 

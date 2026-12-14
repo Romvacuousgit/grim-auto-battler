@@ -208,6 +208,33 @@ static func stat_icon(stem: String) -> Texture2D:
 	return load("res://assets/icons/stats/%s.png" % stem)
 
 
+static func skill_bar() -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for skill_id in App.run.skills:
+		var info := Catalog.skill_row(str(skill_id))
+		var token := Panel.new()
+		token.custom_minimum_size = Vector2(52, 52)
+		token.tooltip_text = "%s\n%s" % [str(info.get("name", skill_id)), str(info.get("text", ""))]
+		var rarity := str(info.get("rarity", "common"))
+		var edge := Color(0.72, 0.5, 0.24) if rarity == "common" else (Color(0.78, 0.82, 0.9) if rarity == "uncommon" else Color(0.95, 0.74, 0.28))
+		token.add_theme_stylebox_override("panel", panel_style(Color(0.1, 0.06, 0.04, 0.92), edge, 2))
+		var icon := TextureRect.new()
+		icon.texture = skill_icon(str(info.get("icon", "bolt")))
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
+		icon.offset_left = 8
+		icon.offset_top = 8
+		icon.offset_right = -8
+		icon.offset_bottom = -8
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		token.add_child(icon)
+		row.add_child(token)
+	return row
+
+
 static func _nine(path: String) -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
 	box.texture = load(path)

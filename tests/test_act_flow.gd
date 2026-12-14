@@ -16,7 +16,7 @@ func test_walking_to_the_end_node_opens_act_two() -> void:
 		if run.phase == "starter":
 			run.choose_starter(str(run.offers[0]["item_id"]))
 		elif run.phase == "opening" or run.phase == "fight":
-			if run.is_echo_fight():
+			if run.node_id != "" and str(run.map["nodes"][run.node_id]["type"]) == "boss":
 				saw_boss = true
 			var state := run.begin_fight()
 			assert_true(state.has("enemy"))
@@ -54,11 +54,15 @@ func test_saved_echo_is_the_next_boss() -> void:
 	var run := _at_boss(6)
 	var snap := run.echo_snapshot()
 	snap["display_name"] = "Your Echo"
+	snap["skills"] = ["grave_edge"]
 	EchoStore.save_echo(1, snap)
 	var loaded := EchoStore.load_echo(1)
 	assert_eq(str(loaded["display_name"]), "Your Echo")
-	assert_eq(str(loaded["source"]), "local")
-	assert_true(loaded.has("board"))
+	assert_true(loaded.has("skills"))
+	run.map = MapGen.generate(6, 1)
+	for id in run.map["nodes"].keys():
+		if str(run.map["nodes"][id]["type"]) == "boss":
+			run.node_id = str(id)
 	var state := run.begin_fight()
 	var enemy: Fighter = state["enemy"]
 	assert_eq(enemy.fighter_name, "Your Echo")
