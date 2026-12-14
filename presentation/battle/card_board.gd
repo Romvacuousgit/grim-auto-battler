@@ -11,42 +11,46 @@ var _slots: int = 7
 var _slot_origin_y: float = 56.0
 
 
-func build(entity: Fighter, side: String) -> void:
+func build(entity: Fighter, side: String, forced_slots: int = -1, items_only: bool = false) -> void:
 	for child in get_children():
 		child.queue_free()
 	_cards.clear()
-	if side == "enemy":
+	_numbers = null
+	_bar = null
+	if forced_slots > 0:
+		_slots = forced_slots
+	elif side == "enemy":
 		var used := 0
 		for item in entity.items:
 			var piece: ItemState = item
 			used = maxi(used, piece.slot + piece.size)
 		_slots = maxi(used, 1)
 	else:
-		_slots = 5
+		_slots = App.run.board_slots() if App.run != null else 5
 	var slots_width := _slots * CardView.SLOT_W + float(maxi(_slots - 1, 0)) * CardView.GAP
-	var width := maxf(slots_width, 420.0)
-	custom_minimum_size = Vector2(width, _slot_origin_y + CardView.SLOT_H)
+	var width := slots_width if items_only else maxf(slots_width, 420.0)
+	_slot_origin_y = 0.0 if items_only else 56.0
+	custom_minimum_size = Vector2(width, _slot_origin_y + CardView.SLOT_H + 16.0)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	_name = GrimUI.label(entity.fighter_name, 22, GrimUI.title_font(), GrimUI.BONE)
-	_name.position = Vector2(0, 0)
-	add_child(_name)
-
-	_numbers = GrimUI.label("", 16, GrimUI.strong_font(), GrimUI.BONE_DIM)
-	_numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_numbers.position = Vector2(width - 160, 4)
-	_numbers.size = Vector2(160, 24)
-	add_child(_numbers)
-
-	_bar = VitalBar.new()
-	_bar.position = Vector2(0, 30)
-	_bar.size = Vector2(width, 12)
-	add_child(_bar)
+	if not items_only:
+		_name = GrimUI.label(entity.fighter_name, 22, GrimUI.title_font(), GrimUI.BONE)
+		_name.position = Vector2(0, 0)
+		add_child(_name)
+		_numbers = GrimUI.label("", 16, GrimUI.strong_font(), GrimUI.BONE_DIM)
+		_numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_numbers.position = Vector2(width - 160, 4)
+		_numbers.size = Vector2(160, 24)
+		add_child(_numbers)
+		_bar = VitalBar.new()
+		_bar.position = Vector2(0, 30)
+		_bar.size = Vector2(width, 12)
+		add_child(_bar)
 
 	_status = GrimUI.label("", 14, GrimUI.strong_font(), GrimUI.FROST)
-	_status.position = Vector2(0, 44)
-	_status.size = Vector2(width, 18)
+	_status.position = Vector2(0, _slot_origin_y + CardView.SLOT_H)
+	_status.size = Vector2(width, 16)
 	add_child(_status)
 
 	for item in entity.items:
@@ -62,10 +66,9 @@ func build(entity: Fighter, side: String) -> void:
 
 
 func refresh(entity: Fighter) -> void:
-	if _numbers == null:
-		return
-	_numbers.text = "%d / %d" % [entity.hp, entity.max_hp]
-	_bar.set_values(entity.hp, entity.max_hp, entity.shield)
+	if _numbers != null and _bar != null:
+		_numbers.text = "%d / %d" % [entity.hp, entity.max_hp]
+		_bar.set_values(entity.hp, entity.max_hp, entity.shield)
 	var tags: PackedStringArray = []
 	if entity.shield > 0:
 		tags.append("Shield %d" % entity.shield)

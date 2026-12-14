@@ -7,8 +7,9 @@ func test_starter_offer_uses_the_config_count() -> void:
 	assert_eq(Catalog.offer_count(), int(Catalog.rules["starter_offer_count"]))
 	var pool: Array = Catalog.starter_ids()
 	assert_eq(pool.size(), 8)
-	for item_id in run.offers:
-		assert_true(pool.has(item_id))
+	for entry in run.offers:
+		assert_true(pool.has(str(entry["item_id"])))
+		assert_true(["bronze", "silver", "gold", "diamond"].has(str(entry["tier"])))
 
 
 func test_level_curve_opens_board_slots() -> void:
@@ -39,7 +40,7 @@ func test_map_rules_hold_for_many_seeds() -> void:
 
 func test_ghost_snapshot_shape() -> void:
 	var run := RunState.new_run(8)
-	run.choose_starter(run.offers[0])
+	run.choose_starter(str(run.offers[0]["item_id"]))
 	var snap: Dictionary = run.player_snapshot()
 	assert_eq(int(snap["version"]), 1)
 	assert_eq(str(snap["sim_version"]), "1")

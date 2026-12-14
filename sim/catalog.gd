@@ -45,30 +45,56 @@ static func tier_index(tier_name: String) -> int:
 			return 1
 		"gold":
 			return 2
+		"diamond":
+			return 3
 		_:
 			return 0
 
 
 static func tier_name(index: int) -> String:
-	match clampi(index, 0, 2):
+	match clampi(index, 0, 3):
 		1:
 			return "silver"
 		2:
 			return "gold"
+		3:
+			return "diamond"
 		_:
 			return "bronze"
+
+
+static func tier_multiplier(tier: int) -> float:
+	ensure()
+	var table: Array = rules.get("tier_multipliers", [1.0, 1.67, 2.67, 4.0])
+	return float(table[clampi(tier, 0, table.size() - 1)])
+
+
+static func higher_tier(a: String, b: String) -> String:
+	return tier_name(maxi(tier_index(a), tier_index(b)))
+
+
+## Deterministic tier from the odds in data/rules.json. `row` 0 is the opening fight.
+static func roll_tier(rng: RngStream, row: int) -> String:
+	ensure()
+	var odds_root: Dictionary = rules["tier_odds"]
+	var late_row := int(rules.get("tier_odds_late_row", 8))
+	var odds: Array = odds_root["late"] if row >= late_row else odds_root["early"]
+	var roll := rng.next_index(100)
+	var cursor := 0
+	for index in odds.size():
+		cursor += int(odds[index])
+		if roll < cursor:
+			return tier_name(index)
+	return "bronze"
 
 
 static func make_item(item_id: String, tier_name: String, slot: int, uid: int) -> ItemState:
 	ensure()
 	var row: Dictionary = {}
-	var scale := 1.0
 	if items.has(item_id):
 		row = items[item_id]
 	else:
 		row = enemy_items[item_id]
-		var scales: Array = row.get("tier_scale", [1.0, 1.0, 1.0])
-		scale = float(scales[tier_index(tier_name)])
 	var tier := tier_index(tier_name)
 	var item := ItemState.new()
 	item.uid = uid
@@ -90,15 +116,16 @@ static func make_item(item_id: String, tier_name: String, slot: int, uid: int) -
 		item.cd_us = 0
 	else:
 		item.cd_us = _us(_pick(cd_raw, tier))
-	item.effects = _effects(row.get("effects", []), tier, scale)
+	item.effects = _effects(row.get("effects", []), tier)
 	item.passives = _passives(row.get("passives", []), tier)
 	item.rule = _rule(item)
 	item.icon = _icon(item)
+	item.badge = _badge(item)
 	item.price = _price(row, item.tier_name, item.size, tier)
 	return item
 
 
-static func make_enemy(enemy_id: String, uid_start: int) -> Fighter:
+static func make_enemy(enemy_id: String, uid_start: int, rng: RngStream = null, map_row: int = 0) -> Fighter:
 	ensure()
 	var row: Dictionary = enemies[enemy_id]
 	var body := Fighter.new()
@@ -113,7 +140,10 @@ static func make_enemy(enemy_id: String, uid_start: int) -> Fighter:
 	var uid := uid_start
 	for entry in row.get("board", []):
 		uid += 1
-		body.items.append(make_item(str(entry["item"]), str(entry.get("tier", "bronze")), int(entry["slot"]), uid))
+		var tier_name := str(entry.get("tier", "bronze"))
+		if rng != null:
+			tier_name = higher_tier(tier_name, roll_tier(rng, map_row))
+		body.items.append(make_item(str(entry["item"]), tier_name, int(entry["slot"]), uid))
 	return body
 
 
@@ -142,7 +172,7 @@ static func _archetype(enemy_id: String) -> String:
 	return "skeleton"
 
 
-static func _effects(rows: Array, tier: int, scale: float) -> Array:
+static func _effects(rows: Array, tier: int) -> Array:
 	var out: Array = []
 	for entry in rows:
 		if not (entry is Array) or entry.is_empty():
@@ -150,15 +180,17 @@ static func _effects(rows: Array, tier: int, scale: float) -> Array:
 		var op := str(entry[0])
 		var parsed := {"op": op, "n": 0, "ms": 0}
 		if op in ["slow", "freeze", "haste"]:
-			parsed["n"] = _scaled(_pick(entry[1], tier) if entry.size() > 1 else 1, scale)
-			var seconds = _pick(entry[2], tier) if entry.size() > 2 else 0
-			parsed["ms"] = _ms(seconds)
+			parsed["n"] = value_at(entry[1], tier) if entry.size() > 1 else 1
+			if entry.size() > 2 and entry[2] is Array:
+				parsed["ms"] = _ms(float(value_at(entry[2], tier)))
+			elif entry.size() > 2:
+				parsed["ms"] = _ms(entry[2])
 		elif op == "charge_adj":
-			parsed["ms"] = _ms(_pick(entry[1], tier) if entry.size() > 1 else 0)
+			parsed["ms"] = _ms(float(value_at(entry[1], tier)) if entry.size() > 1 else 0.0)
 		elif op == "use_right":
 			pass
 		elif entry.size() > 1:
-			parsed["n"] = _scaled(_pick(entry[1], tier), scale)
+			parsed["n"] = value_at(entry[1], tier)
 		out.append(parsed)
 	return out
 
@@ -248,16 +280,35 @@ static func _price(row: Dictionary, tier_name: String, size: int, tier: int) -> 
 		var table: Dictionary = row["price"]
 		if table.has(tier_name):
 			return int(table[tier_name])
+		if tier_name == "diamond" and table.has("gold"):
+			return int(table["gold"]) * 2
 	var base := 12 * size
-	if tier == 1:
-		return base * 2
-	if tier >= 2:
-		return base * 4
-	return base
+	return int(round(float(base) * tier_multiplier(tier)))
 
 
-static func _scaled(raw, scale: float) -> int:
-	return int(round(float(_as_int(raw)) * scale))
+## Bronze is the base. Later tiers use the authored array when it has that index,
+## otherwise the last authored value scaled by the tier multipliers in rules.
+static func value_at(raw, tier: int) -> int:
+	if raw is Array:
+		if raw.is_empty():
+			return 0
+		if tier < raw.size():
+			return _as_int(raw[tier])
+		var last := _as_int(raw[raw.size() - 1])
+		var last_m := tier_multiplier(raw.size() - 1)
+		var want := tier_multiplier(tier)
+		if last_m <= 0.001:
+			return last
+		return int(round(float(last) * want / last_m))
+	return int(round(float(_as_int(raw)) * tier_multiplier(tier)))
+
+
+static func _badge(item: ItemState) -> String:
+	for effect in item.effects:
+		var op := str(effect["op"])
+		if op in ["damage", "shield", "burn", "heal", "burn_mult"]:
+			return str(int(effect["n"]))
+	return ""
 
 
 static func _pick(raw, tier: int):

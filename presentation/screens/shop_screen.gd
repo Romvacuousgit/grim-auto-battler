@@ -22,30 +22,28 @@ func _ready() -> void:
 	panel.add_child(title)
 	var gold := TextureRect.new()
 	gold.texture = GrimUI.stat_icon("gold")
-	gold.position = Vector2(780, 18)
-	gold.size = Vector2(36, 36)
+	gold.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	gold.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	gold.position = Vector2(860, 18)
+	gold.size = Vector2(32, 32)
 	gold.modulate = Color(0.45, 0.28, 0.08)
 	panel.add_child(gold)
-	panel.add_child(_label("%d gold" % App.run.gold, Vector2(824, 22)))
-	var y := 80.0
+	var purse := GrimUI.label("%d gold" % App.run.gold, 18, GrimUI.body_font(), Color(0.32, 0.18, 0.1))
+	purse.position = Vector2(900, 22)
+	panel.add_child(purse)
+	var hint := GrimUI.label("Hover a card for its working. Prices follow the tier.", 16, GrimUI.body_font(), Color(0.4, 0.24, 0.14))
+	hint.position = Vector2(24, 70)
+	panel.add_child(hint)
+	var x := 36.0
 	for index in App.run.shop.size():
 		var row: Dictionary = App.run.shop[index]
-		var holder := Control.new()
-		holder.position = Vector2(28, y)
-		holder.size = Vector2(44, 44)
-		holder.clip_contents = true
-		var icon := TextureRect.new()
-		icon.texture = GrimUI.skill_icon(str(row["icon"]))
-		icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.modulate = Color(0.45, 0.22, 0.12)
-		holder.add_child(icon)
-		panel.add_child(holder)
-		panel.add_child(_label("%s  ·  %s  ·  %d slot" % [row["name"], row["tier"], int(row["size"])], Vector2(84, y)))
-		panel.add_child(_label(str(row["rule"]), Vector2(84, y + 24)))
-		var buy := GrimUI.button("%d g" % int(row["price"]), 120)
-		buy.position = Vector2(900, y)
+		var item := Catalog.make_item(str(row["item_id"]), str(row["tier"]), 0, 0)
+		var card := CardView.new()
+		card.setup(item)
+		card.position = Vector2(x, 120)
+		panel.add_child(card)
+		var buy := GrimUI.button("%d g" % int(row["price"]), maxf(96, card.size.x))
+		buy.position = Vector2(x, 250)
 		var which := index
 		buy.pressed.connect(func() -> void:
 			Sfx.play("res://assets/audio/sfx/shop/coins_01.ogg")
@@ -54,7 +52,7 @@ func _ready() -> void:
 				App.go_shop()
 		)
 		panel.add_child(buy)
-		y += 72
+		x += card.size.x + 18
 	var reroll := GrimUI.button("Reroll %d" % App.run.shop_reroll, 200)
 	reroll.position = Vector2(24, 560)
 	reroll.pressed.connect(func() -> void:
@@ -76,14 +74,8 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _label(text: String, at: Vector2) -> Label:
-	var node := GrimUI.label(text, 18, GrimUI.body_font(), Color(0.32, 0.18, 0.1))
-	node.position = at
-	return node
-
-
 func _lane() -> void:
 	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
 	add_child(lane)
 	for child in lane.get_node("Fighters").get_children():
-		child.queue_free()
+		child.visible = false

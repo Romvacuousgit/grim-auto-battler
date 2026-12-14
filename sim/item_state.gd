@@ -16,6 +16,7 @@ var rarity: String = "Common"
 var flavor: String = ""
 var rule: String = ""
 var icon: String = "bolt"
+var badge: String = ""
 var price: int = 0
 var enchant: String = ""
 var starter_only: bool = false

@@ -3,6 +3,8 @@ extends Node
 var _state: Dictionary = {}
 var _hero_board: CardBoard
 var _enemy_board: CardBoard
+var _hero_portrait: PortraitFrame
+var _enemy_portrait: PortraitFrame
 var _hero: UnitAvatar
 var _enemy: UnitAvatar
 var _accum := 0.0
@@ -17,7 +19,7 @@ func _ready() -> void:
 	add_child(lane)
 	var mount: Node3D = lane.get_node("Fighters")
 	for child in mount.get_children():
-		child.queue_free()
+		child.visible = false
 	_hero = UnitAvatar.new()
 	mount.add_child(_hero)
 	_hero.setup("occultist")
@@ -36,14 +38,21 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	var enemy: Fighter = _state["enemy"]
+	var hero: Fighter = _state["hero"]
+	_enemy_portrait = PortraitFrame.new()
+	root.add_child(_enemy_portrait)
+	_enemy_portrait.setup(UnitAvatar.key_for_enemy(enemy_id), enemy.fighter_name, true)
 	_enemy_board = CardBoard.new()
-	_enemy_board.build(_state["enemy"], "enemy")
-	_enemy_board.position = Vector2(280, 8)
+	_enemy_board.build(enemy, "enemy", -1, true)
 	root.add_child(_enemy_board)
 	_hero_board = CardBoard.new()
-	_hero_board.build(_state["hero"], "hero")
-	_hero_board.position = Vector2(180, 500)
+	_hero_board.build(hero, "hero", App.run.board_slots(), true)
 	root.add_child(_hero_board)
+	_hero_portrait = PortraitFrame.new()
+	root.add_child(_hero_portrait)
+	_hero_portrait.setup("occultist", hero.fighter_name, false)
+	_place_duel()
 	var hint := GrimUI.label("Esc pause     F9 debug", 14, GrimUI.body_font(), Color(0.75, 0.66, 0.52, 0.8))
 	hint.position = Vector2(1040, 690)
 	root.add_child(hint)
@@ -58,6 +67,7 @@ func _ready() -> void:
 	root.add_child(_debug_panel)
 	_pause_panel.visible = false
 	_debug_panel.visible = false
+	_refresh()
 	_fighting = true
 	if OS.get_environment("ASHMARCH_CAPTURE") == "combat" or OS.get_environment("ASHMARCH_CAPTURE") == "boss":
 		for _i in 30:
@@ -107,6 +117,14 @@ func _apply(events: Array) -> void:
 			(_hero if who == "hero" else _enemy).play_death()
 
 
+func _place_duel() -> void:
+	var view := get_viewport().get_visible_rect().size
+	_enemy_portrait.position = Vector2((view.x - _enemy_portrait.size.x) * 0.5, 2)
+	_enemy_board.position = Vector2((view.x - _enemy_board.size.x) * 0.5, _enemy_portrait.position.y + _enemy_portrait.size.y + 4)
+	_hero_portrait.position = Vector2((view.x - _hero_portrait.size.x) * 0.5, view.y - _hero_portrait.size.y - 2)
+	_hero_board.position = Vector2((view.x - _hero_board.size.x) * 0.5, _hero_portrait.position.y - _hero_board.size.y - 4)
+
+
 func _refresh() -> void:
 	if _hero_board != null:
 		_hero_board.refresh(_state["hero"])
@@ -114,6 +132,12 @@ func _refresh() -> void:
 	if _enemy_board != null:
 		_enemy_board.refresh(_state["enemy"])
 		_paint(_enemy_board, _state["enemy"])
+	var hero: Fighter = _state["hero"]
+	var enemy: Fighter = _state["enemy"]
+	if _hero_portrait != null:
+		_hero_portrait.set_hp(hero.hp, hero.max_hp)
+	if _enemy_portrait != null:
+		_enemy_portrait.set_hp(enemy.hp, enemy.max_hp)
 
 
 func _paint(board: CardBoard, body: Fighter) -> void:

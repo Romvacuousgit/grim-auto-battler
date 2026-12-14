@@ -86,5 +86,11 @@
   "hard_enemies": ["N4 Chain Penitent", "N5 Blightmonk", "N6 Gallows Hound"],
   "elite_enemies": ["X1 Barrow Warden", "X2 Gibbet Choir", "X3 Rat King"],
   "special_kinds": ["tithe", "cache", "reliquary", "toll"],
-  "starter_only": ["gravewood_wand", "pilgrims_staff"]
+  "starter_only": ["gravewood_wand", "pilgrims_staff"],
+  "tier_multipliers": [1.0, 1.67, 2.67, 4.0],
+  "tier_odds": {
+    "early": [70, 22, 7, 1],
+    "late": [45, 32, 17, 6]
+  },
+  "tier_odds_late_row": 8
 }
