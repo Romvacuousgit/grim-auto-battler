@@ -8,6 +8,8 @@ var _drag_item: ItemState
 var _drag_from := Vector2.ZERO
 var _drag_grab := Vector2.ZERO
 var _note: Label
+var _skill_tip: Panel
+var _skill_tip_text: Label
 
 
 func _ready() -> void:
@@ -73,7 +75,7 @@ func _ready() -> void:
 		tag.add_child(price)
 		x += card.size.x + 14
 	var bin := SellBin.new()
-	bin.position = Vector2(1040, 520)
+	bin.position = Vector2(1040, 468)
 	root.add_child(bin)
 	_note = GrimUI.cream("", 18)
 	_note.position = Vector2(240, 668)
@@ -93,21 +95,55 @@ func _ready() -> void:
 	)
 	root.add_child(reroll)
 	var leave := GrimUI.button("Leave", 180)
-	leave.position = Vector2(1060, 640)
+	leave.position = Vector2(1040, 668)
 	leave.pressed.connect(func() -> void:
 		App.run.leave_node()
 		App.go_map()
 	)
 	root.add_child(leave)
 	var shelf := GrimUI.cream("Skills", 20, GrimUI.title_font())
-	shelf.position = Vector2(1040, 250)
+	shelf.position = Vector2(1040, 236)
 	root.add_child(shelf)
-	var sy := 282.0
+	var sy := 266.0
+	_skill_tip = Panel.new()
+	_skill_tip.visible = false
+	_skill_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_skill_tip.z_index = 40
+	_skill_tip.size = Vector2(240, 88)
+	_skill_tip.add_theme_stylebox_override("panel", GrimUI.dark_plate())
+	root.add_child(_skill_tip)
+	_skill_tip_text = GrimUI.cream("", 15)
+	_skill_tip_text.position = Vector2(10, 8)
+	_skill_tip_text.size = Vector2(220, 72)
+	_skill_tip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_skill_tip.add_child(_skill_tip_text)
+	var first_buy: Button = null
 	for index in App.run.shop_skills.size():
 		var row: Dictionary = App.run.shop_skills[index]
-		var buy := GrimUI.button("%s  %d" % [str(row["name"]), int(row["price"])], 220)
+		var buy := GrimUI.button("", 230)
 		buy.position = Vector2(1020, sy)
-		buy.tooltip_text = str(row["text"])
+		buy.text = ""
+		var icon := TextureRect.new()
+		icon.texture = GrimUI.skill_icon(str(row.get("icon", "bolt")))
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.position = Vector2(8, 8)
+		icon.size = Vector2(40, 40)
+		buy.add_child(icon)
+		var name_label := GrimUI.cream(str(row["name"]), 15, GrimUI.title_font())
+		name_label.position = Vector2(54, 6)
+		name_label.size = Vector2(168, 22)
+		name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		buy.add_child(name_label)
+		var price := GrimUI.cream("%d gold" % int(row["price"]), 14)
+		price.position = Vector2(54, 28)
+		price.size = Vector2(168, 20)
+		price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		buy.add_child(price)
+		var effect := str(row["text"])
+		buy.mouse_entered.connect(_show_skill_tip.bind(buy, effect))
+		buy.mouse_exited.connect(func() -> void: _skill_tip.visible = false)
 		var which := index
 		buy.pressed.connect(func() -> void:
 			var err := App.run.buy_skill(which)
@@ -115,7 +151,11 @@ func _ready() -> void:
 				App.go_shop()
 		)
 		root.add_child(buy)
-		sy += 58
+		if first_buy == null:
+			first_buy = buy
+		sy += 62
+	if OS.get_environment("ASHMARCH_CAPTURE") == "shop" and first_buy != null:
+		_show_skill_tip(first_buy, str(App.run.shop_skills[0]["text"]))
 	var skills := GrimUI.skill_bar()
 	skills.position = Vector2(24, 220)
 	root.add_child(skills)
@@ -124,6 +164,18 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "shop.png")
 		get_tree().quit()
+
+
+func _show_skill_tip(anchor: Control, effect: String) -> void:
+	if _skill_tip == null:
+		return
+	_skill_tip_text.text = effect
+	_skill_tip.visible = true
+	var at := anchor.position + Vector2(-250, 0)
+	if at.x < 8.0:
+		at.x = anchor.position.x
+		at.y = anchor.position.y + anchor.size.y + 4.0
+	_skill_tip.position = at
 
 
 func _ware_input(event: InputEvent, index: int, item: ItemState, card: CardView) -> void:

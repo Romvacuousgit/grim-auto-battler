@@ -2,7 +2,7 @@ extends Node
 
 const ROW_GAP := 112.0
 var _preview: Panel
-var _preview_text: Label
+var _preview_text: RichTextLabel
 var _preview_face: TextureRect
 const LEFT := 200.0
 const RIGHT_PAD := 48.0
@@ -85,11 +85,6 @@ func _ready() -> void:
 		if row > here + 1:
 			marker.modulate = Color(0.55, 0.55, 0.58, 0.72)
 		if node.has("fight_name"):
-			var caption := GrimUI.cream(str(node["fight_name"]), 12, GrimUI.title_font())
-			caption.position = Vector2(-20, marker.size.y - 2)
-			caption.size = Vector2(marker.size.x + 40, 18)
-			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			marker.add_child(caption)
 			var shown: Dictionary = node
 			marker.mouse_entered.connect(func() -> void: _show_enemy(shown, marker))
 			marker.mouse_exited.connect(func() -> void: _hide_enemy())
@@ -126,10 +121,15 @@ func _ready() -> void:
 	_preview.size = Vector2(280, 200)
 	_preview.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(_preview)
-	_preview_text = GrimUI.cream("", 16)
+	_preview_text = RichTextLabel.new()
+	_preview_text.bbcode_enabled = true
+	_preview_text.scroll_active = false
+	_preview_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_preview_text.position = Vector2(88, 12)
 	_preview_text.size = Vector2(180, 176)
-	_preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview_text.add_theme_color_override("default_color", GrimUI.CREAM)
+	_preview_text.add_theme_font_override("normal_font", GrimUI.body_font())
+	_preview_text.add_theme_font_size_override("normal_font_size", 16)
 	_preview.add_child(_preview_text)
 	_preview_face = TextureRect.new()
 	_preview_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -156,12 +156,23 @@ func _ready() -> void:
 		pan.tween_property(_scroll, "scroll_vertical", focus, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+func _tier_bb(tier: String) -> String:
+	var colors := {
+		"bronze": "#e0a060",
+		"silver": "#d5dbe8",
+		"gold": "#f0c14a",
+		"diamond": "#bff6ff",
+	}
+	var hex: String = colors.get(tier.to_lower(), "#f4e6c8")
+	return "[color=%s]%s[/color]" % [hex, tier.capitalize()]
+
+
 func _show_enemy(node: Dictionary, marker: Control) -> void:
 	if _preview == null:
 		return
-	var lines := "%s\n%d life" % [str(node.get("fight_name", "")), int(node.get("fight_hp", 0))]
+	var lines := "[b]%s[/b]\n%d life" % [str(node.get("fight_name", "")), int(node.get("fight_hp", 0))]
 	for row in node.get("preview_items", []):
-		lines += "\n%s  %s" % [str(row["name"]), str(row["tier"])]
+		lines += "\n%s (%s)" % [str(row["name"]), _tier_bb(str(row["tier"]))]
 	_preview_text.text = lines
 	var portrait := str(node.get("portrait", ""))
 	if portrait == "" and str(node.get("enemy_id", "")) != "":
