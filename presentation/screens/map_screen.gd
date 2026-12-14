@@ -1,113 +1,299 @@
 extends Node
 
+const ROW_GAP := 112.0
+const LEFT := 200.0
+const RIGHT_PAD := 48.0
+const BOTTOM := 90.0
+
+var _scroll: ScrollContainer
+var _sheet: Control
 var _nodes: Dictionary = {}
 
 
 func _ready() -> void:
-	_lane()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	root.theme = GrimUI.theme()
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
-	root.add_child(GrimUI.vignette())
-	var hud := GrimUI.label(_hud(), 20, GrimUI.body_font(), Color(0.93, 0.86, 0.72))
-	hud.position = Vector2(24, 12)
-	root.add_child(hud)
+	var ground := ColorRect.new()
+	ground.color = Color(0.05, 0.035, 0.025)
+	ground.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(ground)
+	var skin := ColorRect.new()
+	skin.set_anchors_preset(Control.PRESET_FULL_RECT)
+	skin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var parchment: Shader = load("res://presentation/shaders/parchment.gdshader")
+	var mat := ShaderMaterial.new()
+	mat.shader = parchment
+	skin.material = mat
+	root.add_child(skin)
+	var banner := ActBanner.new()
+	banner.act_title = "Act %s" % _roman(App.run.act)
+	banner.position = Vector2(220, 10)
+	banner.size = Vector2(840, 58)
+	root.add_child(banner)
+	var legend := RoadLegend.new()
+	legend.position = Vector2(18, 84)
+	legend.size = Vector2(168, 560)
+	root.add_child(legend)
+	_scroll = ScrollContainer.new()
+	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_scroll.offset_left = 190
+	_scroll.offset_top = 76
+	_scroll.offset_right = -16
+	_scroll.offset_bottom = -16
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	root.add_child(_scroll)
+	_nodes = App.run.map["nodes"]
+	var height := BOTTOM + 14.0 * ROW_GAP + 80.0
+	var width := 1280.0 - 190.0 - 16.0
+	_sheet = Control.new()
+	_sheet.custom_minimum_size = Vector2(width, height)
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scroll.add_child(_sheet)
+	var here := _current_row()
 	var lines := MapLines.new()
-	lines.nodes = App.run.map["nodes"]
+	lines.segments = _segments()
 	lines.set_anchors_preset(Control.PRESET_FULL_RECT)
 	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(lines)
+	_sheet.add_child(lines)
 	var open_ids: Array = App.run.reachable()
-	for id in App.run.map["nodes"].keys():
-		var node: Dictionary = App.run.map["nodes"][id]
-		var button := Button.new()
-		button.text = _mark(str(node["type"]), str(node.get("special", "")))
-		button.position = _pos(int(node["col"]), int(node["row"]))
-		button.size = Vector2(118, 36)
-		button.theme = GrimUI.theme()
-		button.add_theme_font_size_override("font_size", 13)
-		button.add_theme_stylebox_override("normal", GrimUI.parchment())
-		button.add_theme_stylebox_override("hover", GrimUI.parchment())
-		button.add_theme_stylebox_override("pressed", GrimUI.parchment())
-		button.add_theme_color_override("font_color", Color(0.25, 0.12, 0.08))
-		button.disabled = not open_ids.has(id)
-		if not button.disabled:
-			button.modulate = Color(1.15, 0.95, 0.75)
+	for id in _nodes.keys():
+		var node: Dictionary = _nodes[id]
+		var kind := str(node["type"])
+		var marker := MapNode.new()
+		var row := int(node["row"])
+		marker.setup(kind, str(node.get("special", "")))
+		marker.position = _origin(int(node["col"]), row)
+		marker.reachable = open_ids.has(id)
+		marker.is_current = str(id) == App.run.node_id or (App.run.node_id == "" and marker.reachable)
+		marker.disabled = not marker.reachable
+		if row > here + 1:
+			marker.modulate = Color(0.55, 0.55, 0.58, 0.72)
 		var target := str(id)
-		button.pressed.connect(func() -> void:
+		marker.pressed.connect(func() -> void:
 			Sfx.click()
 			var err := App.run.enter(target)
 			if err == "":
 				App.follow_phase()
 		)
-		root.add_child(button)
-	var arrange := GrimUI.button("Arrange the board", 240)
-	arrange.position = Vector2(24, 650)
+		_sheet.add_child(marker)
+	var fog := ColorRect.new()
+	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fog.position = Vector2(0, 0)
+	fog.size = Vector2(width, maxf(24.0, _origin(3, here + 2).y + 48.0))
+	var fog_mat := ShaderMaterial.new()
+	fog_mat.shader = load("res://presentation/shaders/map_fog.gdshader")
+	fog.material = fog_mat
+	_sheet.add_child(fog)
+	var arrange := GrimUI.button("Arrange the board", 220)
+	arrange.position = Vector2(1040, 668)
 	arrange.pressed.connect(func() -> void:
 		App.run.open_board()
 		App.go_board()
 	)
 	root.add_child(arrange)
+	await get_tree().process_frame
 	if OS.get_environment("ASHMARCH_CAPTURE") == "map":
+		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "map.png")
 		get_tree().quit()
+	else:
+		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
 
 
-func _hud() -> String:
-	var run := App.run
-	return "Ashmarch    Life %d/%d    Gold %d    Lv %d  (%d slots)    Road mark %d" % [run.hp, run.max_hp, run.gold, run.level(), run.board_slots(), run.seed]
+func _current_row() -> int:
+	if App.run.node_id != "" and _nodes.has(App.run.node_id):
+		return int(_nodes[App.run.node_id]["row"])
+	return 0
 
 
-func _pos(col: int, row: int) -> Vector2:
-	return Vector2(150 + col * 140, 620 - row * 40)
+func _origin(col: int, row: int) -> Vector2:
+	var width := _sheet.custom_minimum_size.x
+	var x := 4.0 + (float(clampi(col, 1, 5)) - 1.0) / 4.0 * (width - 96.0)
+	var y := _sheet.custom_minimum_size.y - BOTTOM - float(row) * ROW_GAP
+	return Vector2(x, y)
 
 
-func _mark(kind: String, special: String) -> String:
-	match kind:
-		"fight":
-			return "Fight"
-		"elite":
-			return "Elite"
-		"shop":
-			return "Shop"
-		"rest":
-			return "Rest"
-		"trainer":
-			return "Trainer"
-		"special":
-			return special.capitalize()
-		"mystery":
-			return "Mystery"
-		"boss":
-			return "Boss"
-		"pvp":
-			return "Rival"
+func _center(col: int, row: int, kind: String) -> Vector2:
+	var span := 108.0 if kind == "boss" else 78.0
+	return _origin(col, row) + Vector2(span, span) * 0.5
+
+
+func _segments() -> Array:
+	var out: Array = []
+	for id in _nodes.keys():
+		var node: Dictionary = _nodes[id]
+		var kind := str(node["type"])
+		var from := _center(int(node["col"]), int(node["row"]), kind)
+		for link in node["links"]:
+			var other: Dictionary = _nodes[link]
+			var to := _center(int(other["col"]), int(other["row"]), str(other["type"]))
+			out.append([from, to])
+	return out
+
+
+func _roman(act: int) -> String:
+	match act:
+		1:
+			return "I"
+		2:
+			return "II"
+		3:
+			return "III"
 		_:
-			return kind
-
-
-func _lane() -> void:
-	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
-	add_child(lane)
-	for child in lane.get_node("Fighters").get_children():
-		child.queue_free()
+			return str(act)
 
 
 class MapLines extends Control:
-	var nodes: Dictionary = {}
+	var segments: Array = []
 
 	func _draw() -> void:
-		for id in nodes.keys():
-			var node: Dictionary = nodes[id]
-			var from := _at(int(node["col"]), int(node["row"]))
-			for link in node["links"]:
-				var other: Dictionary = nodes[link]
-				draw_line(from, _at(int(other["col"]), int(other["row"])), Color(0.55, 0.4, 0.28, 0.85), 2.0)
+		for segment in segments:
+			_ink(segment[0], segment[1])
 
-	func _at(col: int, row: int) -> Vector2:
-		return Vector2(150 + col * 140 + 59, 620 - row * 40 + 18)
+	func _ink(a: Vector2, b: Vector2) -> void:
+		var dir := b - a
+		var dist := dir.length()
+		if dist < 1.0:
+			return
+		var side := dir.orthogonal().normalized()
+		var step := 14.0
+		var i := 0
+		while float(i) * step < dist:
+			var t0 := float(i) * step / dist
+			var t1 := minf(1.0, float(i + 1) * step / dist)
+			var wobble := side * sin(float(i) * 1.7) * 2.2
+			var p0 := a.lerp(b, t0) + wobble
+			var p1 := a.lerp(b, t1) + wobble
+			draw_line(p0, p1, Color(0.16, 0.09, 0.06, 0.9), 3.2)
+			i += 2
+
+
+class MapNode extends Button:
+	var reachable := false
+	var is_current := false
+	var _ink := Color(0.55, 0.18, 0.16)
+	var _kind := "fight"
+	var _texture: Texture2D
+
+	func setup(kind: String, special: String) -> void:
+		_kind = kind
+		var look := _look(kind)
+		_texture = look[0]
+		_ink = look[1]
+		var span := 108.0 if kind == "boss" else 78.0
+		custom_minimum_size = Vector2(span, span)
+		size = custom_minimum_size
+		focus_mode = Control.FOCUS_NONE
+		flat = true
+		var title := kind.capitalize()
+		if special != "":
+			title = special.capitalize()
+		tooltip_text = title
+		mouse_entered.connect(func() -> void:
+			if not disabled:
+				modulate = Color(1.2, 1.08, 0.9)
+				queue_redraw()
+		)
+		mouse_exited.connect(func() -> void:
+			modulate = Color.WHITE
+			queue_redraw()
+		)
+
+	func _process(_delta: float) -> void:
+		if is_current:
+			queue_redraw()
+
+	func _draw() -> void:
+		var center := size * 0.5
+		var radius := minf(size.x, size.y) * 0.38
+		if is_current:
+			var pulse := 0.55 + 0.45 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 200.0))
+			draw_arc(center, radius + 8.0 + pulse * 6.0, 0, TAU, 32, Color(_ink.r, _ink.g, _ink.b, 0.35 + pulse * 0.5), 3.0, true)
+		draw_circle(center, radius + 4.0, Color(0.12, 0.07, 0.05, 0.95))
+		draw_circle(center, radius, _ink)
+		draw_arc(center, radius, 0, TAU, 32, Color(0.95, 0.86, 0.62, 0.85), 2.0, true)
+		if _texture != null:
+			var icon := radius * 1.15
+			draw_texture_rect(_texture, Rect2(center - Vector2(icon, icon) * 0.5, Vector2(icon, icon)), false, Color(0.96, 0.9, 0.78))
+		if reachable and not is_current:
+			draw_arc(center, radius + 6.0, 0, TAU, 28, Color(0.93, 0.78, 0.4, 0.9), 1.5, true)
+
+	func _look(kind: String) -> Array:
+		match kind:
+			"elite":
+				return [GrimUI.stat_icon("skull"), Color(0.72, 0.36, 0.14)]
+			"shop":
+				return [GrimUI.stat_icon("gold"), Color(0.62, 0.48, 0.16)]
+			"rest":
+				return [load("res://assets/icons/skills/regen_heal.png"), Color(0.26, 0.42, 0.3)]
+			"trainer":
+				return [GrimUI.skill_icon("haste"), Color(0.4, 0.28, 0.5)]
+			"special":
+				return [GrimUI.stat_icon("relic"), Color(0.5, 0.38, 0.22)]
+			"mystery":
+				return [load("res://assets/icons/skills/curse_star.png"), Color(0.34, 0.28, 0.5)]
+			"boss":
+				return [GrimUI.stat_icon("crown"), Color(0.62, 0.12, 0.1)]
+			"pvp":
+				return [GrimUI.stat_icon("attack"), Color(0.48, 0.2, 0.22)]
+			_:
+				return [GrimUI.skill_icon("bolt"), Color(0.55, 0.16, 0.14)]
+
+
+class ActBanner extends Control:
+	var act_title := "Act I"
+
+	func _draw() -> void:
+		var rect := Rect2(Vector2(18, 6), size - Vector2(36, 12))
+		draw_rect(rect, Color(0.28, 0.16, 0.1, 0.92))
+		draw_rect(rect, Color(0.78, 0.6, 0.32), false, 2.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, size.y * 0.5), Vector2(18, 8), Vector2(18, size.y - 8)]), Color(0.28, 0.16, 0.1, 0.92))
+		draw_colored_polygon(PackedVector2Array([Vector2(size.x, size.y * 0.5), Vector2(size.x - 18, 8), Vector2(size.x - 18, size.y - 8)]), Color(0.28, 0.16, 0.1, 0.92))
+		draw_string(GrimUI.title_font(), Vector2(0, 38), act_title + "   —   The Barrow Road", HORIZONTAL_ALIGNMENT_CENTER, size.x, 26, Color(0.95, 0.86, 0.68))
+
+
+class RoadLegend extends Control:
+	const ROWS := [
+		["fight", "Fight"],
+		["elite", "Elite"],
+		["shop", "Shop"],
+		["rest", "Rest"],
+		["trainer", "Trainer"],
+		["mystery", "Mystery"],
+		["boss", "Boss"],
+	]
+
+	func _draw() -> void:
+		draw_string(GrimUI.title_font(), Vector2(0, 18), "The road", HORIZONTAL_ALIGNMENT_LEFT, size.x, 16, Color(0.28, 0.14, 0.08))
+		var y := 36.0
+		for row in ROWS:
+			var kind := str(row[0])
+			var ink := _ink(kind)
+			draw_circle(Vector2(14, y), 9, ink)
+			draw_arc(Vector2(14, y), 9, 0, TAU, 16, Color(0.95, 0.86, 0.62), 1.2, true)
+			draw_string(GrimUI.body_font(), Vector2(30, y + 5), str(row[1]), HORIZONTAL_ALIGNMENT_LEFT, size.x - 34, 16, Color(0.22, 0.12, 0.08))
+			y += 28
+
+	func _ink(kind: String) -> Color:
+		match kind:
+			"elite":
+				return Color(0.72, 0.36, 0.14)
+			"shop":
+				return Color(0.62, 0.48, 0.16)
+			"rest":
+				return Color(0.26, 0.42, 0.3)
+			"trainer":
+				return Color(0.4, 0.28, 0.5)
+			"mystery":
+				return Color(0.34, 0.28, 0.5)
+			"boss":
+				return Color(0.62, 0.12, 0.1)
+			_:
+				return Color(0.55, 0.16, 0.14)

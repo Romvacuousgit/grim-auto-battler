@@ -135,16 +135,24 @@ func _special(panel: Control) -> void:
 
 
 func _offers(panel: Control) -> void:
-	var y := 160.0
-	for item_id in App.run.offers:
-		var captured := str(item_id)
-		var item := Catalog.make_item(captured, "bronze", 0, 0)
-		_button(panel, "%s — %s" % [item.card_name, item.rule], Vector2(40, y), func() -> void:
+	var x := 40.0
+	for entry in App.run.offers:
+		var captured := str(entry["item_id"]) if entry is Dictionary else str(entry)
+		var tier_name := str(entry["tier"]) if entry is Dictionary else "bronze"
+		var item := Catalog.make_item(captured, tier_name, 0, 0)
+		var card := CardView.new()
+		card.setup(item)
+		card.position = Vector2(x, 150)
+		panel.add_child(card)
+		var take := GrimUI.button("Take", maxf(110, card.size.x))
+		take.position = Vector2(x, 280)
+		take.pressed.connect(func() -> void:
 			App.run.take_offer(captured)
 			App.follow_phase()
 		)
-		y += 70
-	_button(panel, "Skip for 8 gold", Vector2(40, y), func() -> void:
+		panel.add_child(take)
+		x += card.size.x + 24
+	_button(panel, "Skip for 8 gold", Vector2(40, 360), func() -> void:
 		App.run.skip_offer()
 		App.follow_phase()
 	)

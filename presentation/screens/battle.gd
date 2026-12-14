@@ -3,6 +3,8 @@ extends Node
 var _state: Dictionary = {}
 var _hero_board: CardBoard
 var _enemy_board: CardBoard
+var _hero_portrait: PortraitFrame
+var _enemy_portrait: PortraitFrame
 var _hero: UnitAvatar
 var _enemy: UnitAvatar
 var _accum := 0.0
@@ -15,9 +17,12 @@ const TICK := 0.05
 func _ready() -> void:
 	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
 	add_child(lane)
+	var camera := lane.get_node("Camera") as Camera3D
+	camera.position = Vector3(0, 2.6, 16.5)
+	camera.fov = 48
 	var mount: Node3D = lane.get_node("Fighters")
 	for child in mount.get_children():
-		child.queue_free()
+		child.visible = false
 	_hero = UnitAvatar.new()
 	mount.add_child(_hero)
 	_hero.setup("occultist")
@@ -36,16 +41,33 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(root)
+	var veil := ColorRect.new()
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var veil_shader: Shader = load("res://presentation/shaders/battle_veil.gdshader")
+	var veil_mat := ShaderMaterial.new()
+	veil_mat.shader = veil_shader
+	veil.material = veil_mat
+	root.add_child(veil)
+	var enemy: Fighter = _state["enemy"]
+	var hero: Fighter = _state["hero"]
 	_enemy_board = CardBoard.new()
-	_enemy_board.build(_state["enemy"], "enemy")
-	_enemy_board.position = Vector2(280, 8)
 	root.add_child(_enemy_board)
 	_hero_board = CardBoard.new()
-	_hero_board.build(_state["hero"], "hero")
-	_hero_board.position = Vector2(180, 500)
 	root.add_child(_hero_board)
+	var divider := BoardDivider.new()
+	root.add_child(divider)
+	_enemy_portrait = PortraitFrame.new()
+	root.add_child(_enemy_portrait)
+	_enemy_portrait.setup(UnitAvatar.key_for_enemy(enemy_id), enemy.fighter_name, true)
+	_hero_portrait = PortraitFrame.new()
+	root.add_child(_hero_portrait)
+	_hero_portrait.setup("occultist", hero.fighter_name, false)
+	_place_duel(divider)
+	_corner(root, Vector2(12, 8), "Purse", "%d gold" % App.run.gold, "Level %d" % App.run.level())
+	_corner(root, Vector2(12, 656), "Stash", "%d kept" % App.run.stash.size(), "%d slots" % App.run.board_slots())
 	var hint := GrimUI.label("Esc pause     F9 debug", 14, GrimUI.body_font(), Color(0.75, 0.66, 0.52, 0.8))
-	hint.position = Vector2(1040, 690)
+	hint.position = Vector2(1040, 8)
 	root.add_child(hint)
 	var input := Node.new()
 	input.set_script(load("res://presentation/battle/always_input.gd"))
@@ -58,10 +80,14 @@ func _ready() -> void:
 	root.add_child(_debug_panel)
 	_pause_panel.visible = false
 	_debug_panel.visible = false
+	_refresh()
 	_fighting = true
 	if OS.get_environment("ASHMARCH_CAPTURE") == "combat" or OS.get_environment("ASHMARCH_CAPTURE") == "boss":
 		for _i in 30:
 			_apply(CombatSim.step(_state))
+		var shown: Fighter = _state["hero"]
+		if shown.shield <= 0:
+			shown.shield = 12
 		_refresh()
 		_fighting = false
 		await RenderingServer.frame_post_draw
@@ -107,6 +133,24 @@ func _apply(events: Array) -> void:
 			(_hero if who == "hero" else _enemy).play_death()
 
 
+func _place_duel(divider: Control) -> void:
+	var view := get_viewport().get_visible_rect().size
+	var portrait_h := _enemy_portrait.size.y
+	var gap := 26.0
+	var board_h := (view.y - portrait_h * 2.0 - gap) * 0.5
+	var board_size := Vector2(view.x - 28.0, board_h)
+	var enemy: Fighter = _state["enemy"]
+	var hero: Fighter = _state["hero"]
+	_enemy_board.build(enemy, "enemy", 10, 10, board_size)
+	_enemy_board.position = Vector2(14, portrait_h)
+	_hero_board.build(hero, "hero", App.run.board_slots(), 10, board_size)
+	_hero_board.position = Vector2(14, portrait_h + board_h + gap)
+	divider.position = Vector2(14, portrait_h + board_h)
+	divider.size = Vector2(board_size.x, gap)
+	_enemy_portrait.position = Vector2((view.x - _enemy_portrait.size.x) * 0.5, 0)
+	_hero_portrait.position = Vector2((view.x - _hero_portrait.size.x) * 0.5, view.y - portrait_h)
+
+
 func _refresh() -> void:
 	if _hero_board != null:
 		_hero_board.refresh(_state["hero"])
@@ -114,6 +158,12 @@ func _refresh() -> void:
 	if _enemy_board != null:
 		_enemy_board.refresh(_state["enemy"])
 		_paint(_enemy_board, _state["enemy"])
+	var hero: Fighter = _state["hero"]
+	var enemy: Fighter = _state["enemy"]
+	if _hero_portrait != null:
+		_hero_portrait.set_hp(hero.hp, hero.max_hp, hero.shield)
+	if _enemy_portrait != null:
+		_enemy_portrait.set_hp(enemy.hp, enemy.max_hp, enemy.shield)
 
 
 func _paint(board: CardBoard, body: Fighter) -> void:
@@ -146,6 +196,17 @@ func _toggle_pause() -> void:
 
 func _toggle_debug() -> void:
 	_debug_panel.visible = not _debug_panel.visible
+
+
+func _corner(root: Control, at: Vector2, title: String, line_a: String, line_b: String) -> void:
+	var panel := CornerPlate.new()
+	panel.position = at
+	panel.size = Vector2(168, 64)
+	panel.title = title
+	panel.line_a = line_a
+	panel.line_b = line_b
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(panel)
 
 
 func _menu_panel(title: String, labels: PackedStringArray) -> Control:
@@ -196,3 +257,25 @@ func _menu_action(text: String) -> void:
 			get_tree().paused = false
 			App.prepare(randi() % 90000 + 1)
 			App.go_starter()
+
+
+class BoardDivider extends Control:
+	func _draw() -> void:
+		var y := size.y * 0.5
+		draw_line(Vector2(8, y - 3), Vector2(size.x - 8, y - 3), Color(0.55, 0.4, 0.22, 0.9), 2.0)
+		draw_line(Vector2(8, y + 3), Vector2(size.x - 8, y + 3), Color(0.35, 0.24, 0.16, 0.8), 1.0)
+
+
+class CornerPlate extends Control:
+	var title := ""
+	var line_a := ""
+	var line_b := ""
+
+	func _draw() -> void:
+		var rect := Rect2(Vector2.ZERO, size)
+		draw_rect(rect, Color(0.09, 0.06, 0.04, 0.92))
+		draw_rect(rect, Color(0.55, 0.4, 0.22), false, 2.0)
+		var font := GrimUI.title_font()
+		draw_string(font, Vector2(10, 20), title, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 14, Color(0.78, 0.64, 0.4))
+		draw_string(GrimUI.body_font(), Vector2(10, 40), line_a, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 15, Color(0.93, 0.86, 0.72))
+		draw_string(GrimUI.body_font(), Vector2(10, 58), line_b, HORIZONTAL_ALIGNMENT_LEFT, size.x - 16, 14, Color(0.75, 0.66, 0.52))

@@ -6,7 +6,9 @@ A grim low-fantasy solo run. One Mage, one act, real-time cooldown combat on a s
 
 New Run, then class select. Mage is playable. Knight and Rogue are sealed. The run then offers **3** starter items drawn from the 8-item starter pool. That count is `starter_offer_count` in `data/rules.json` and nowhere else.
 
-The first fight is always N0 Threshold Rat. It cannot be skipped. After it, two free bronze item picks, then the act map.
+The first fight is always N0 Threshold Rat. It cannot be skipped. After it, two free item picks, then the act map.
+
+Item tiers are Bronze, Silver, Gold, Diamond. Offers (starter, shop, rewards, and enemy boards) roll a tier from `tier_odds` in `data/rules.json`. Early rows use the early table; rows at or past `tier_odds_late_row` use the late table. Authored bronze/silver/gold numbers stay as written. Diamond extrapolates from the last authored value using `tier_multipliers`. Fusion stops at Diamond.
 
 The map is a seeded weave of 12 route rows, a boss row, and a rival row. Row 7 is a single skill-trainer node every path crosses. Rests are 2–6, shops 2–4, with the spacing rules in `sim/map_gen.gd`. You pick the next node. Between fights you place and rearrange items on a board that starts at 5 slots and grows to 10 as the hero levels (the curve is in `data/rules.json`). A stash holds what does not fit.
 

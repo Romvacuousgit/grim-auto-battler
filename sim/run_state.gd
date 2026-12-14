@@ -60,9 +60,13 @@ func stash_slots() -> int:
 func choose_starter(item_id: String) -> String:
 	if phase != "starter":
 		return "The choice is already made."
-	if not offers.has(item_id):
+	if not _has_offer(item_id):
 		return "That item was not offered."
-	var item := Catalog.make_item(item_id, "bronze", 0, _next_uid())
+	var tier_name := "bronze"
+	for entry in offers:
+		if entry is Dictionary and str(entry.get("item_id", "")) == item_id:
+			tier_name = str(entry.get("tier", "bronze"))
+	var item := Catalog.make_item(item_id, tier_name, 0, _next_uid())
 	board.append(item)
 	pending_enemy = str(Catalog.rules["opening_enemy"])
 	phase = "opening"
@@ -72,7 +76,7 @@ func choose_starter(item_id: String) -> String:
 func begin_fight() -> Dictionary:
 	_recompute_max_hp()
 	var hero := _hero_fighter()
-	var enemy := Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000)
+	var enemy := Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000, rng, _node_row())
 	if phase == "pvp_fight":
 		enemy = _ghost_fighter()
 	var fight_seed := _mix(seed, pending_enemy + str(node_id))
@@ -86,8 +90,8 @@ func note_victory() -> void:
 		_add_xp(int(Catalog.rules["xp"]["opening"]))
 		gold += _win_gold_bonus()
 		picks_left = int(Catalog.rules["opening_reward_picks"])
-		offers = _reward_offers(3, "bronze")
-		offer_note = "Take a bronze item."
+		offers = _reward_offers(3)
+		offer_note = "Take an item."
 		phase = "reward"
 		return
 	if kind == "pvp":
@@ -111,7 +115,7 @@ func note_victory() -> void:
 	gold += _win_gold_bonus()
 	if kind == "elite":
 		picks_left = 1
-		offers = _reward_offers(3, "bronze")
+		offers = _reward_offers(3)
 		offer_note = "The elite drops a tool."
 		phase = "reward"
 	else:
@@ -131,16 +135,16 @@ func note_defeat() -> void:
 func take_offer(item_id: String) -> String:
 	if phase != "reward" and phase != "special":
 		return "Nothing is offered."
-	if not offers.has(item_id):
+	if not _has_offer(item_id):
 		return "That is not one of the three."
-	var tier := "silver" if offer_note.find("Silver") >= 0 else "bronze"
+	var tier := _tier_for_offer(item_id)
 	var err := _give(item_id, tier)
 	if err != "":
 		return err
 	offers = []
 	picks_left -= 1
 	if picks_left > 0:
-		offers = _reward_offers(3, "bronze")
+		offers = _reward_offers(3)
 		return ""
 	phase = "map"
 	return ""
@@ -153,7 +157,7 @@ func skip_offer() -> void:
 	offers = []
 	picks_left -= 1
 	if picks_left > 0:
-		offers = _reward_offers(3, "bronze")
+		offers = _reward_offers(3)
 	else:
 		phase = "map"
 
@@ -434,35 +438,58 @@ func _hero_fighter() -> Fighter:
 func _draw_starters() -> Array:
 	var pool: Array = Catalog.starter_ids()
 	var count := Catalog.offer_count()
-	var picked: Array = []
+	var ids: Array = []
 	var guard := 0
-	while picked.size() < count and guard < 40:
+	while ids.size() < count and guard < 40:
 		guard += 1
 		var id: String = pool[rng.next_index(pool.size())]
-		if not picked.has(id):
-			picked.append(id)
+		if not ids.has(id):
+			ids.append(id)
+	var picked: Array = []
+	for id in ids:
+		picked.append({"item_id": id, "tier": Catalog.roll_tier(rng, 1)})
 	return picked
 
 
-func _reward_offers(count: int, tier: String) -> Array:
+func _reward_offers(count: int, floor_tier: String = "") -> Array:
 	var pool: Array = []
 	for item_id in Catalog.items.keys():
-		var row: Dictionary = Catalog.items[item_id]
-		if bool(row.get("starter", false)) and Catalog.rules["starter_only"].has(item_id):
-			continue
 		if Catalog.rules["starter_only"].has(item_id):
 			continue
 		pool.append(item_id)
 	pool.sort()
 	var picked: Array = []
 	var guard := 0
-	while picked.size() < count and guard < 40:
+	while picked.size() < count and guard < 80:
 		guard += 1
 		var id: String = pool[rng.next_index(pool.size())]
-		if not picked.has(id):
-			picked.append(id)
-	offer_note = "Silver" if tier == "silver" else offer_note
+		var already := false
+		for row in picked:
+			if str(row["item_id"]) == id:
+				already = true
+		if already:
+			continue
+		var tier_name := Catalog.roll_tier(rng, _node_row())
+		if floor_tier != "":
+			tier_name = Catalog.higher_tier(tier_name, floor_tier)
+		picked.append({"item_id": id, "tier": tier_name})
 	return picked
+
+
+func _tier_for_offer(item_id: String) -> String:
+	for entry in offers:
+		if entry is Dictionary and str(entry.get("item_id", "")) == item_id:
+			return str(entry.get("tier", "bronze"))
+	return "bronze"
+
+
+func _has_offer(item_id: String) -> bool:
+	for entry in offers:
+		if entry is Dictionary and str(entry.get("item_id", "")) == item_id:
+			return true
+		if entry is String and entry == item_id:
+			return true
+	return false
 
 
 func _roll_shop() -> void:
@@ -486,9 +513,7 @@ func _roll_shop() -> void:
 		rows.append(neutral[rng.next_index(neutral.size())])
 	var discount := rng.next_index(rows.size())
 	for index in rows.size():
-		var tier := "bronze"
-		if rng.next_index(100) < 15:
-			tier = "silver"
+		var tier := Catalog.roll_tier(rng, _node_row())
 		var item := Catalog.make_item(str(rows[index]), tier, 0, 0)
 		var price := item.price
 		if index == discount:
@@ -558,8 +583,8 @@ func _upgrade(uid: int) -> String:
 	var item := _find(uid)
 	if item == null:
 		return "No such item."
-	if item.tier >= 2:
-		return "It is already gold."
+	if item.tier >= 3:
+		return "It is already diamond."
 	var slot := item.slot
 	var upgraded := Catalog.make_item(item.card_id, Catalog.tier_name(item.tier + 1), slot, item.uid)
 	upgraded.enchant = item.enchant
@@ -579,7 +604,7 @@ func _find_fuse_pair() -> Array:
 		for j in range(i + 1, all.size()):
 			var a: ItemState = all[i]
 			var b: ItemState = all[j]
-			if a.card_id == b.card_id and a.tier == b.tier and a.tier < 2:
+			if a.card_id == b.card_id and a.tier == b.tier and a.tier < 3:
 				return [a, b]
 	return []
 

@@ -21,6 +21,10 @@ func _ready() -> void:
 	if cap == "combat" or cap == "boss":
 		_boot_fight(cap)
 		return
+	if cap == "tooltip":
+		App.prepare(7)
+		App.go_starter()
+		return
 	_build()
 
 
@@ -86,7 +90,7 @@ func _lane() -> void:
 
 func _boot_map() -> void:
 	App.prepare(11)
-	App.run.choose_starter(App.run.offers[0])
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
 	App.run.note_victory()
 	while App.run.picks_left > 0:
 		App.run.skip_offer()
@@ -95,18 +99,23 @@ func _boot_map() -> void:
 
 func _boot_board() -> void:
 	App.prepare(12)
-	App.run.offers = ["cinder_fan", "ember_bolt", "kindling"]
+	App.run.offers = [
+		{"item_id": "cinder_fan", "tier": "bronze"},
+		{"item_id": "ember_bolt", "tier": "silver"},
+		{"item_id": "kindling", "tier": "gold"},
+	]
 	App.run.choose_starter("cinder_fan")
 	App.run.note_victory()
 	while App.run.picks_left > 0 and App.run.offers.size() > 0:
-		App.run.take_offer(App.run.offers[0])
+		var offered: Dictionary = App.run.offers[0]
+		App.run.take_offer(str(offered["item_id"]))
 	App.run.open_board()
 	App.go_board()
 
 
 func _boot_shop() -> void:
 	App.prepare(13)
-	App.run.choose_starter(App.run.offers[0])
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
 	App.run.note_victory()
 	while App.run.phase == "reward":
 		App.run.skip_offer()
@@ -118,8 +127,24 @@ func _boot_shop() -> void:
 
 func _boot_fight(kind: String) -> void:
 	App.prepare(15)
-	App.run.offers = ["ember_bolt", "seeker", "kindling"]
+	App.run.offers = [
+		{"item_id": "ember_bolt", "tier": "bronze"},
+		{"item_id": "seeker", "tier": "bronze"},
+		{"item_id": "kindling", "tier": "bronze"},
+	]
 	App.run.choose_starter("ember_bolt")
+	if kind == "combat":
+		App.run.board.clear()
+		var showcase := [
+			["ember_bolt", "bronze", 0],
+			["rime_shard", "silver", 1],
+			["kindling", "gold", 2],
+			["seeker", "diamond", 3],
+		]
+		var uid := 1
+		for spec in showcase:
+			App.run.board.append(Catalog.make_item(str(spec[0]), str(spec[1]), int(spec[2]), uid))
+			uid += 1
 	if kind == "boss":
 		App.run.phase = "fight"
 		App.run.pending_enemy = str(Catalog.rules["boss_enemy"])
