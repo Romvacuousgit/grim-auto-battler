@@ -8,6 +8,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
 	panel.position = Vector2(220, 80)
@@ -78,6 +79,12 @@ func _ready() -> void:
 		_:
 			_title(panel, run.phase)
 			_button(panel, "Continue", Vector2(40, 200), func() -> void: App.go_map())
+	var cap := OS.get_environment("ASHMARCH_CAPTURE")
+	if cap == "rest" or cap == "trainer":
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "%s.png" % cap)
+		get_tree().quit()
 
 
 func _special(panel: Control) -> void:
@@ -90,9 +97,10 @@ func _special(panel: Control) -> void:
 			_body(panel, "Two silver things. Take one.")
 			var offers: Array = App.run._reward_offers(2, "silver")
 			var y := 180.0
-			for item_id in offers:
-				var captured := str(item_id)
-				_button(panel, Catalog.make_item(captured, "silver", 0, 0).card_name, Vector2(40, y), func() -> void:
+			for entry in offers:
+				var captured := str(entry["item_id"]) if entry is Dictionary else str(entry)
+				var tier_name := str(entry["tier"]) if entry is Dictionary else "silver"
+				_button(panel, Catalog.make_item(captured, tier_name, 0, 0).card_name, Vector2(40, y), func() -> void:
 					App.run.special_cache_take(captured)
 					App.follow_phase()
 				)

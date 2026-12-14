@@ -1,59 +1,55 @@
 extends Node
 
-var _selected: int = -1
 var _status: Label
+var _summary: Label
+var _loadout: Loadout
 
 
 func _ready() -> void:
-	_lane()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
-	var panel := Panel.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.offset_left = 80
-	panel.offset_top = 40
-	panel.offset_right = -80
-	panel.offset_bottom = -40
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
-	root.add_child(panel)
-	var title := GrimUI.label("The board", 36, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
-	title.position = Vector2(24, 12)
-	panel.add_child(title)
-	_status = GrimUI.label("Select an item, then a slot. %d slots open." % App.run.board_slots(), 18, GrimUI.body_font(), Color(0.35, 0.2, 0.12))
-	_status.position = Vector2(24, 58)
-	panel.add_child(_status)
-	var slot_x := 24.0
-	for slot in App.run.board_slots():
-		var socket := GrimUI.button(str(slot + 1), 72)
-		socket.position = Vector2(slot_x, 100)
-		var index := slot
-		socket.pressed.connect(func() -> void: _drop(index))
-		panel.add_child(socket)
-		slot_x += 80
-	var y := 180.0
-	for item in App.run.board:
-		y = _row(panel, item, y, true)
-	var stash_label := GrimUI.label("Stash", 22, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
-	stash_label.position = Vector2(24, y)
-	panel.add_child(stash_label)
-	y += 36
-	for item in App.run.stash:
-		y = _row(panel, item, y, false)
+	var title := GrimUI.banner("The board", 420)
+	title.position = Vector2(40, 12)
+	root.add_child(title)
+	_status = GrimUI.label("Drag an item onto the sockets. A bad fit snaps back.", 16, GrimUI.body_font(), Color(0.28, 0.14, 0.08))
+	_status.position = Vector2(480, 28)
+	_status.size = Vector2(420, 24)
+	root.add_child(_status)
+	_loadout = Loadout.new()
+	_loadout.position = Vector2(24, 84)
+	_loadout.build(_status)
+	root.add_child(_loadout)
+	var side := Panel.new()
+	side.position = Vector2(980, 84)
+	side.size = Vector2(276, 520)
+	side.add_theme_stylebox_override("panel", GrimUI.parchment())
+	root.add_child(side)
+	var heading := GrimUI.label("What you carry", 20, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
+	heading.position = Vector2(16, 12)
+	side.add_child(heading)
+	_summary = GrimUI.label("", 15, GrimUI.body_font(), Color(0.26, 0.14, 0.08))
+	_summary.position = Vector2(16, 48)
+	_summary.size = Vector2(246, 450)
+	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	side.add_child(_summary)
+	_fill_summary()
 	var fuse := GrimUI.button("Fuse a pair", 200)
-	fuse.position = Vector2(24, 560)
+	fuse.position = Vector2(24, 652)
 	fuse.pressed.connect(func() -> void:
-		_status.text = App.run.fuse_pair()
-		if _status.text == "":
+		var err := App.run.fuse_pair()
+		_status.text = "Fused." if err == "" else err
+		if err == "":
 			App.go_board()
 	)
-	panel.add_child(fuse)
+	root.add_child(fuse)
 	var back := GrimUI.button("Back to the road" if App.run.phase == "board" else "Into the fight", 280)
-	back.position = Vector2(700, 560)
+	back.position = Vector2(250, 652)
 	back.pressed.connect(func() -> void:
 		Sfx.click()
 		if App.run.phase == "prep":
@@ -63,47 +59,41 @@ func _ready() -> void:
 			App.run.close_board()
 			App.go_map()
 	)
-	panel.add_child(back)
+	root.add_child(back)
 	if OS.get_environment("ASHMARCH_CAPTURE") == "board":
+		await RenderingServer.frame_post_draw
+		_loadout.pose_for_shot()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "board.png")
 		get_tree().quit()
 
 
-func _row(panel: Control, item: ItemState, y: float, on_board: bool) -> float:
-	var button := GrimUI.button("%s  (%d)  %s" % [item.card_name, item.size, item.rule], 860)
-	button.position = Vector2(24, y)
-	var uid := item.uid
-	button.pressed.connect(func() -> void:
-		_selected = uid
-		_status.text = "Selected %s. Choose a slot, or send it to the %s." % [item.card_name, "board" if not on_board else "stash"]
-	)
-	panel.add_child(button)
-	if on_board:
-		var stash := GrimUI.button("Stash", 110)
-		stash.position = Vector2(900, y)
-		stash.pressed.connect(func() -> void:
-			_status.text = App.run.to_stash(uid)
-			if _status.text == "":
-				App.go_board()
-		)
-		panel.add_child(stash)
-	return y + 58
-
-
-func _drop(slot: int) -> void:
-	if _selected < 0:
-		_status.text = "Select an item first."
-		return
-	var err := App.run.place(_selected, slot)
-	_status.text = "Placed." if err == "" else err
-	if err == "":
-		App.go_board()
-
-
-func _lane() -> void:
-	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
-	add_child(lane)
-	for child in lane.get_node("Fighters").get_children():
-		child.queue_free()
+func _fill_summary() -> void:
+	var run := App.run
+	var lines: PackedStringArray = []
+	lines.append("Gold %d    Lv %d" % [run.gold, run.level()])
+	lines.append("Slots %d / %d    Stash %d / %d" % [run.filled_slots(), run.board_slots(), run.stash.size(), run.stash_slots()])
+	var damage := 0.0
+	var shield := 0.0
+	lines.append("")
+	for item in run.board:
+		var card: ItemState = item
+		var dps := ItemRates.damage_per_second(card)
+		var sps := ItemRates.shield_per_second(card)
+		damage += dps
+		shield += sps
+		var cd := "passive" if card.cd_us <= 0 else "%.1fs" % (float(card.cd_us) / 1000000.0)
+		lines.append("%s  %s  x%d  %s" % [card.card_name, card.tier_name, card.size, cd])
+		if dps > 0.0 or sps > 0.0:
+			lines.append("  %.1f dmg/s   %.1f sh/s" % [dps, sps])
+	lines.append("")
+	lines.append("Board  %.1f dmg/s   %.1f sh/s" % [damage, shield])
+	if run.stash.is_empty():
+		lines.append("Stash is empty.")
+	else:
+		lines.append("Stash:")
+		for item in run.stash:
+			var kept: ItemState = item
+			lines.append("  %s  %s" % [kept.card_name, kept.tier_name])
+	_summary.text = "\n".join(lines)

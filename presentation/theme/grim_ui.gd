@@ -73,21 +73,52 @@ static func button(text: String, wide: float = 280.0) -> Button:
 	node.focus_mode = Control.FOCUS_ALL
 	node.custom_minimum_size = Vector2(wide, 52)
 	node.add_theme_font_override("font", strong_font())
-	node.add_theme_font_size_override("font_size", 20)
-	var ink := Color(0.24, 0.14, 0.09)
+	node.add_theme_font_size_override("font_size", 18)
+	var ink := Color(0.95, 0.86, 0.68)
 	node.add_theme_color_override("font_color", ink)
-	node.add_theme_color_override("font_hover_color", Color(0.12, 0.06, 0.04))
-	node.add_theme_color_override("font_pressed_color", ink)
+	node.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.82))
+	node.add_theme_color_override("font_pressed_color", Color(0.85, 0.72, 0.48))
 	node.add_theme_color_override("font_focus_color", ink)
-	var normal := _nine("res://assets/ui/kenney_rpg_expansion/PNG/buttonLong_brown.png")
-	var hover := _nine("res://assets/ui/kenney_rpg_expansion/PNG/buttonLong_brown.png")
-	var pressed := _nine("res://assets/ui/kenney_rpg_expansion/PNG/buttonLong_brown_pressed.png")
-	node.add_theme_stylebox_override("normal", normal)
-	node.add_theme_stylebox_override("hover", hover)
-	node.add_theme_stylebox_override("pressed", pressed)
-	node.add_theme_stylebox_override("focus", hover)
-	node.add_theme_stylebox_override("disabled", _plate(Color(0.06, 0.05, 0.05, 0.7), Color(0.3, 0.27, 0.24)))
+	node.add_theme_color_override("font_disabled_color", Color(0.55, 0.48, 0.4))
+	var wax := Color(0.36, 0.16, 0.1, 0.96)
+	var edge := Color(0.78, 0.58, 0.3)
+	node.add_theme_stylebox_override("normal", _plate(wax, edge, 2))
+	node.add_theme_stylebox_override("hover", _plate(wax.lightened(0.12), edge.lightened(0.15), 2))
+	node.add_theme_stylebox_override("pressed", _plate(wax.darkened(0.12), edge, 2))
+	node.add_theme_stylebox_override("focus", _plate(wax.lightened(0.08), edge, 2))
+	node.add_theme_stylebox_override("disabled", _plate(Color(0.16, 0.12, 0.1, 0.8), Color(0.35, 0.28, 0.2), 1))
 	return node
+
+
+static func mount_stage(root: Control) -> void:
+	var ground := ColorRect.new()
+	ground.color = Color(0.05, 0.035, 0.025)
+	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full_rect(ground)
+	root.add_child(ground)
+	root.move_child(ground, 0)
+	var skin := ColorRect.new()
+	skin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full_rect(skin)
+	var material := ShaderMaterial.new()
+	material.shader = load("res://presentation/shaders/parchment.gdshader")
+	skin.material = material
+	root.add_child(skin)
+	root.move_child(skin, 1)
+
+
+static func banner(text: String, wide: float = 720.0) -> Panel:
+	var panel := Panel.new()
+	panel.custom_minimum_size = Vector2(wide, 56)
+	panel.size = panel.custom_minimum_size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", _plate(Color(0.28, 0.15, 0.09, 0.94), Color(0.78, 0.6, 0.32), 2))
+	var heading := label(text, 26, title_font(), Color(0.95, 0.86, 0.68))
+	heading.set_anchors_preset(Control.PRESET_FULL_RECT)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	panel.add_child(heading)
+	return panel
 
 
 static func panel_style(fill: Color, edge: Color, edge_width: int = 1) -> StyleBoxFlat:
@@ -141,8 +172,11 @@ static func save_shot(host: Node, filename: String) -> void:
 	print("SHOT ", path)
 
 
-static func parchment() -> StyleBoxTexture:
-	return _nine("res://assets/ui/kenney_rpg_expansion/PNG/panel_brown.png")
+static func parchment() -> StyleBox:
+	var box := _plate(Color(0.55, 0.4, 0.26, 0.42), Color(0.2, 0.09, 0.05), 3)
+	box.shadow_color = Color(0.05, 0.02, 0.01, 0.45)
+	box.shadow_size = 10
+	return box
 
 
 static func skill_icon(stem: String) -> Texture2D:

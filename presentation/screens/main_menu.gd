@@ -12,6 +12,9 @@ func _ready() -> void:
 	if cap == "map":
 		_boot_map()
 		return
+	if cap == "rest" or cap == "trainer":
+		_boot_wayside(cap)
+		return
 	if cap == "board":
 		_boot_board()
 		return
@@ -36,6 +39,7 @@ func _build() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
@@ -94,7 +98,19 @@ func _boot_map() -> void:
 	App.run.note_victory()
 	while App.run.picks_left > 0:
 		App.run.skip_offer()
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if int(node["row"]) == 8:
+			App.run.node_id = str(id)
+			break
 	App.go_map()
+
+
+func _boot_wayside(kind: String) -> void:
+	App.prepare(11)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	App.run.phase = kind
+	App.go_wayside()
 
 
 func _boot_board() -> void:

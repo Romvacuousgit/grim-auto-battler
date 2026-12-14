@@ -213,10 +213,12 @@ func close_board() -> void:
 	phase = return_phase if return_phase != "" else "map"
 
 
-func place(uid: int, slot: int) -> String:
+func can_place(uid: int, slot: int) -> String:
 	var item := _find(uid)
 	if item == null:
 		return "No such item."
+	if slot < 0:
+		return "That is not a slot."
 	if slot + item.size > board_slots():
 		return "It hangs off the edge of the board."
 	for other in board:
@@ -225,9 +227,36 @@ func place(uid: int, slot: int) -> String:
 			continue
 		if _overlaps(slot, item.size, card.slot, card.size):
 			return "That space is taken."
+	return ""
+
+
+func place(uid: int, slot: int) -> String:
+	var err := can_place(uid, slot)
+	if err != "":
+		return err
+	var item := _find(uid)
 	_detach(uid)
 	item.slot = slot
 	board.append(item)
+	_recompute_max_hp()
+	return ""
+
+
+func filled_slots() -> int:
+	var used := 0
+	for item in board:
+		var card: ItemState = item
+		used += card.size
+	return used
+
+
+func sell(uid: int) -> String:
+	var item := _find(uid)
+	if item == null:
+		return "No such item."
+	var gain := maxi(1, item.price / 2)
+	_detach(uid)
+	gold += gain
 	_recompute_max_hp()
 	return ""
 

@@ -8,9 +8,10 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
-	var title := GrimUI.label("One thing to begin with", 40, GrimUI.title_font(), Color(0.93, 0.86, 0.72))
-	title.position = Vector2(360, 36)
+	var title := GrimUI.banner("One thing to begin with", 640)
+	title.position = Vector2(320, 28)
 	root.add_child(title)
 	var note := GrimUI.label("Three from the starter pool. Hover a card to read it. The rest of the road is bought, found, or earned.", 18, GrimUI.body_font(), Color(0.8, 0.72, 0.6))
 	note.position = Vector2(180, 96)
@@ -45,7 +46,7 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		if cap == "tooltip" and first_card != null and first_item != null:
 			ItemTip.pinned = true
-			ItemTip.show_item(first_item, first_card.global_position + Vector2(first_card.size.x + 12, 0))
+			ItemTip.show_item(first_item, first_card.get_global_rect())
 			await RenderingServer.frame_post_draw
 			GrimUI.save_shot(self, "tooltip.png")
 		else:

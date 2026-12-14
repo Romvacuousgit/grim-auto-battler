@@ -8,6 +8,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -17,8 +18,8 @@ func _ready() -> void:
 	panel.offset_bottom = -36
 	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
 	root.add_child(panel)
-	var title := GrimUI.label("The peddler", 36, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
-	title.position = Vector2(24, 16)
+	var title := GrimUI.banner("The peddler", 360)
+	title.position = Vector2(24, 12)
 	panel.add_child(title)
 	var gold := TextureRect.new()
 	gold.texture = GrimUI.stat_icon("gold")
@@ -53,8 +54,14 @@ func _ready() -> void:
 		)
 		panel.add_child(buy)
 		x += card.size.x + 18
+	var carried := Loadout.new()
+	carried.sell_enabled = true
+	carried.position = Vector2(16, 400)
+	carried.scale = Vector2(0.58, 0.58)
+	carried.build()
+	panel.add_child(carried)
 	var reroll := GrimUI.button("Reroll %d" % App.run.shop_reroll, 200)
-	reroll.position = Vector2(24, 560)
+	reroll.position = Vector2(24, 620)
 	reroll.pressed.connect(func() -> void:
 		App.run.reroll_shop()
 		App.go_shop()
