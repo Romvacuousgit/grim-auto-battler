@@ -7,17 +7,17 @@ const LAYOUTS: Array = [
 	{
 		1: [1, 3, 5], 2: [1, 2, 3, 4, 5], 3: [1, 2, 4, 5], 4: [2, 3, 4],
 		5: [1, 3, 5], 6: [2, 3, 4], 7: [3], 8: [2, 3, 4], 9: [1, 2, 3, 4, 5],
-		10: [2, 3, 4, 5], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3], 14: [3],
+		10: [2, 3, 4, 5], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3],
 	},
 	{
 		1: [2, 3, 4], 2: [1, 2, 3, 4, 5], 3: [2, 3, 4, 5], 4: [2, 3, 4],
 		5: [2, 3, 4], 6: [2, 3, 4], 7: [3], 8: [2, 3, 4], 9: [2, 3, 4],
-		10: [1, 2, 3, 4], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3], 14: [3],
+		10: [1, 2, 3, 4], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3],
 	},
 	{
 		1: [1, 2, 4, 5], 2: [1, 2, 3, 4, 5], 3: [2, 3, 4], 4: [1, 3, 5],
 		5: [2, 3, 4], 6: [2, 3, 4], 7: [3], 8: [2, 3, 4], 9: [2, 3, 4, 5],
-		10: [2, 3, 4], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3], 14: [3],
+		10: [2, 3, 4], 11: [2, 3, 4], 12: [2, 3, 4], 13: [3],
 	},
 ]
 
@@ -85,8 +85,6 @@ static func problems(map: Dictionary) -> PackedStringArray:
 			out.append("row1")
 		if row == int(rules["boss_row"]) and kind != "boss":
 			out.append("boss")
-		if row == int(rules["pvp_row"]) and kind != "pvp":
-			out.append("pvp")
 	if row12_rest:
 		rests += 1
 	if trainer != 1:
@@ -118,7 +116,12 @@ static func _link(nodes: Dictionary) -> void:
 		if not by_row.has(row):
 			by_row[row] = []
 		by_row[row].append(id)
-	for row in range(1, 14):
+	var max_row := 1
+	for id in nodes.keys():
+		max_row = maxi(max_row, int(nodes[id]["row"]))
+	for row in range(1, max_row):
+		if not by_row.has(row) or not by_row.has(row + 1):
+			continue
 		var here: Array = by_row[row]
 		var nxt: Array = by_row[row + 1]
 		for id in here:
@@ -165,8 +168,6 @@ static func _assign(nodes: Dictionary, rng: RngStream, rules: Dictionary, full_r
 		elif row == int(rules["boss_row"]):
 			node["type"] = "boss"
 			node["enemy_id"] = str(Catalog.rules["boss_enemy"])
-		elif row == int(rules["pvp_row"]):
-			node["type"] = "pvp"
 		elif full_rest and row == 12:
 			node["type"] = "rest"
 	var rest_target := int(rules["rest_min"]) + rng.next_index(int(rules["rest_max"]) - int(rules["rest_min"]) + 1)
@@ -265,7 +266,7 @@ static func _reachable(nodes: Dictionary) -> bool:
 	if seen.size() != nodes.size():
 		return false
 	for id in seen.keys():
-		if int(nodes[id]["row"]) == 14:
+		if str(nodes[id]["type"]) == "boss":
 			return true
 	return false
 

@@ -32,23 +32,29 @@ func _ready() -> void:
 	root.add_child(skin)
 	var banner := ActBanner.new()
 	banner.act_title = "Act %s" % _roman(App.run.act)
+	if App.run.act >= 2:
+		var dusk := ColorRect.new()
+		dusk.color = Color(0.05, 0.06, 0.12, 0.38)
+		dusk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		dusk.set_anchors_preset(Control.PRESET_FULL_RECT)
+		root.add_child(dusk)
 	banner.position = Vector2(220, 10)
 	banner.size = Vector2(840, 58)
 	root.add_child(banner)
 	var legend := RoadLegend.new()
-	legend.position = Vector2(18, 84)
-	legend.size = Vector2(168, 560)
+	legend.position = Vector2(48, 88)
+	legend.size = Vector2(156, 520)
 	root.add_child(legend)
 	_scroll = ScrollContainer.new()
 	_scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_scroll.offset_left = 190
+	_scroll.offset_left = 214
 	_scroll.offset_top = 76
 	_scroll.offset_right = -16
 	_scroll.offset_bottom = -16
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	root.add_child(_scroll)
 	_nodes = App.run.map["nodes"]
-	var height := BOTTOM + 14.0 * ROW_GAP + 80.0
+	var height := BOTTOM + 13.0 * ROW_GAP + 80.0
 	var width := 1280.0 - 190.0 - 16.0
 	_sheet = Control.new()
 	_sheet.custom_minimum_size = Vector2(width, height)
@@ -97,14 +103,33 @@ func _ready() -> void:
 	)
 	root.add_child(arrange)
 	await get_tree().process_frame
-	if OS.get_environment("ASHMARCH_CAPTURE") == "map":
-		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+	var focus := _focus_scroll()
+	var cap := OS.get_environment("ASHMARCH_CAPTURE")
+	if cap == "map" or cap == "act2":
+		_scroll.scroll_vertical = focus
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		GrimUI.save_shot(self, "map.png")
+		GrimUI.save_shot(self, "act2.png" if cap == "act2" else "map.png")
 		get_tree().quit()
 	else:
-		_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+		var pan := create_tween()
+		pan.tween_property(_scroll, "scroll_vertical", focus, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _focus_scroll() -> int:
+	var points: Array = []
+	var ids: Array = []
+	if App.run.node_id != "":
+		ids.append(App.run.node_id)
+	for id in App.run.reachable():
+		if not ids.has(id):
+			ids.append(id)
+	for id in ids:
+		if not _nodes.has(id):
+			continue
+		var node: Dictionary = _nodes[id]
+		points.append(_center(int(node["col"]), int(node["row"]), str(node["type"])).y)
+	return MapFocus.scroll_y(points, _scroll.size.y, _sheet.custom_minimum_size.y)
 
 
 func _current_row() -> int:

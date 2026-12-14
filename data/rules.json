@@ -72,7 +72,6 @@
     "route_rows": 12,
     "trainer_row": 7,
     "boss_row": 13,
-    "pvp_row": 14,
     "rest_min": 2,
     "rest_max": 6,
     "shop_min": 2,
@@ -92,5 +91,7 @@
     "early": [70, 22, 7, 1],
     "late": [45, 32, 17, 6]
   },
-  "tier_odds_late_row": 8
+  "tier_odds_late_row": 8,
+  "act_enemy_scale": [1.0, 1.35],
+  "acts": 2
 }

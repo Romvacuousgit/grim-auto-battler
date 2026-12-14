@@ -96,6 +96,14 @@ func _draw() -> void:
 	var thick := 6.0 if size.y >= 160.0 else 3.0
 	draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), edge, false, thick)
 	draw_rect(Rect2(Vector2(thick + 4.0, thick + 4.0), size - Vector2(thick + 4.0, thick + 4.0) * 2.0), Color(edge.r, edge.g, edge.b, 0.45), false, 1.5)
+	if item == null:
+		return
+	var pip_y := size.y - 12.0
+	for index in item.size:
+		draw_circle(Vector2(12.0 + float(index) * 9.0, pip_y), 2.6, edge.lightened(0.2))
+	if item.cd_us > 0:
+		var cd := "%.0fs" % (float(item.cd_us) / 1000000.0)
+		draw_string(GrimUI.strong_font(), Vector2(8, 18), cd, HORIZONTAL_ALIGNMENT_LEFT, size.x - 12, 13, edge.lightened(0.35))
 
 
 func set_progress(fraction: float) -> void:
@@ -112,7 +120,7 @@ func pulse() -> void:
 
 func _on_enter() -> void:
 	if item != null:
-		ItemTip.show_item(item, get_global_rect().position + Vector2(size.x + 8, 0))
+		ItemTip.show_item(item, get_global_rect())
 
 
 func _on_exit() -> void:

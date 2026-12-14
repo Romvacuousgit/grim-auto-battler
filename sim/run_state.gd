@@ -20,6 +20,8 @@ var map: Dictionary = {}
 var shop: Array = []
 var shop_reroll: int = 8
 var pending_enemy: String = ""
+var last_gold_gain: int = 0
+var pending_act_clear: bool = false
 var return_phase: String = "map"
 var mystery_bias: Dictionary = {}
 var rng: RngStream
@@ -76,50 +78,44 @@ func choose_starter(item_id: String) -> String:
 func begin_fight() -> Dictionary:
 	_recompute_max_hp()
 	var hero := _hero_fighter()
-	var enemy := Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000, rng, _node_row())
-	if phase == "pvp_fight":
-		enemy = _ghost_fighter()
-	var fight_seed := _mix(seed, pending_enemy + str(node_id))
+	var enemy: Fighter = _echo_fighter() if is_echo_fight() else Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000, rng, _node_row(), act)
+	var fight_seed := _mix(seed, pending_enemy + str(node_id) + str(act))
 	return CombatSim.start(fight_seed, hero, enemy)
+
+
+func is_echo_fight() -> bool:
+	return _current_kind() == "boss"
+
+
+func has_echo() -> bool:
+	return not EchoStore.load_echo(act).is_empty()
 
 
 func note_victory() -> void:
 	var kind := _current_kind()
+	var before := gold
+	pending_act_clear = kind == "boss"
 	if phase == "opening" or kind == "opening":
 		gold += int(Catalog.rules["gold"]["opening"])
 		_add_xp(int(Catalog.rules["xp"]["opening"]))
-		gold += _win_gold_bonus()
-		picks_left = int(Catalog.rules["opening_reward_picks"])
-		offers = _reward_offers(3)
-		offer_note = "Take an item."
-		phase = "reward"
-		return
-	if kind == "pvp":
-		gold += int(Catalog.rules["pvp"]["win_gold"])
-		_add_xp(int(Catalog.rules["xp"]["pvp"]))
-		phase = "victory"
-		return
-	var xp_key := "hard"
-	if kind == "easy" or kind == "fight" and _node_row() <= 3:
-		xp_key = "easy"
+	elif kind == "easy" or (kind == "fight" and _node_row() <= 3):
 		gold += _gold_span("easy")
+		_add_xp(int(Catalog.rules["xp"]["easy"]))
 	elif kind == "elite":
-		xp_key = "elite"
 		gold += _gold_span("elite")
+		_add_xp(int(Catalog.rules["xp"]["elite"]))
 	elif kind == "boss":
-		xp_key = "boss"
 		gold += int(Catalog.rules["gold"]["boss"])
+		_add_xp(int(Catalog.rules["xp"]["boss"]))
 	else:
 		gold += _gold_span("hard")
-	_add_xp(int(Catalog.rules["xp"][xp_key]))
+		_add_xp(int(Catalog.rules["xp"]["hard"]))
 	gold += _win_gold_bonus()
-	if kind == "elite":
-		picks_left = 1
-		offers = _reward_offers(3)
-		offer_note = "The elite drops a tool."
-		phase = "reward"
-	else:
-		phase = "map"
+	last_gold_gain = gold - before
+	picks_left = 1
+	offers = _reward_offers(1)
+	offer_note = "One thing from the road. Drag it home, or leave it."
+	phase = "reward"
 
 
 func note_defeat() -> void:
@@ -142,24 +138,74 @@ func take_offer(item_id: String) -> String:
 	if err != "":
 		return err
 	offers = []
-	picks_left -= 1
-	if picks_left > 0:
-		offers = _reward_offers(3)
-		return ""
-	phase = "map"
+	picks_left = 0
+	_finish_reward()
 	return ""
 
 
 func skip_offer() -> void:
 	if phase != "reward":
 		return
-	gold += 8
 	offers = []
-	picks_left -= 1
-	if picks_left > 0:
-		offers = _reward_offers(3)
+	picks_left = 0
+	_finish_reward()
+
+
+func take_offer_onto(item_id: String, slot: int) -> String:
+	if phase != "reward":
+		return "Nothing is offered."
+	if not _has_offer(item_id):
+		return "That is not one of the three."
+	var tier := _tier_for_offer(item_id)
+	var item := Catalog.make_item(item_id, tier, slot, _next_uid())
+	if slot < 0:
+		if stash.size() >= stash_slots():
+			return "Doesn't fit"
+		item.slot = -1
+		stash.append(item)
 	else:
-		phase = "map"
+		if slot + item.size > board_slots() or _overlaps_board(slot, item.size, -1):
+			return "Doesn't fit"
+		item.slot = slot
+		board.append(item)
+	_recompute_max_hp()
+	offers = []
+	picks_left = 0
+	_finish_reward()
+	return ""
+
+
+func buy_problem(index: int, slot: int) -> String:
+	if index < 0 or index >= shop.size():
+		return "Empty shelf."
+	var row: Dictionary = shop[index]
+	if gold < int(row["price"]):
+		return "Not enough gold"
+	var item := Catalog.make_item(str(row["item_id"]), str(row["tier"]), 0, 0)
+	if slot < 0:
+		if stash.size() >= stash_slots():
+			return "Doesn't fit"
+	elif slot + item.size > board_slots() or _overlaps_board(slot, item.size, -1):
+		return "Doesn't fit"
+	return ""
+
+
+func buy_onto(index: int, slot: int) -> String:
+	var problem := buy_problem(index, slot)
+	if problem != "":
+		return problem
+	var row: Dictionary = shop[index]
+	var item := Catalog.make_item(str(row["item_id"]), str(row["tier"]), slot, _next_uid())
+	if slot < 0:
+		item.slot = -1
+		stash.append(item)
+	else:
+		item.slot = slot
+		board.append(item)
+	gold -= int(row["price"])
+	shop.remove_at(index)
+	_recompute_max_hp()
+	return ""
 
 
 func reachable() -> Array:
@@ -213,10 +259,12 @@ func close_board() -> void:
 	phase = return_phase if return_phase != "" else "map"
 
 
-func place(uid: int, slot: int) -> String:
+func can_place(uid: int, slot: int) -> String:
 	var item := _find(uid)
 	if item == null:
 		return "No such item."
+	if slot < 0:
+		return "That is not a slot."
 	if slot + item.size > board_slots():
 		return "It hangs off the edge of the board."
 	for other in board:
@@ -225,9 +273,36 @@ func place(uid: int, slot: int) -> String:
 			continue
 		if _overlaps(slot, item.size, card.slot, card.size):
 			return "That space is taken."
+	return ""
+
+
+func place(uid: int, slot: int) -> String:
+	var err := can_place(uid, slot)
+	if err != "":
+		return err
+	var item := _find(uid)
 	_detach(uid)
 	item.slot = slot
 	board.append(item)
+	_recompute_max_hp()
+	return ""
+
+
+func filled_slots() -> int:
+	var used := 0
+	for item in board:
+		var card: ItemState = item
+		used += card.size
+	return used
+
+
+func sell(uid: int) -> String:
+	var item := _find(uid)
+	if item == null:
+		return "No such item."
+	var gain := maxi(1, item.price / 2)
+	_detach(uid)
+	gold += gain
 	_recompute_max_hp()
 	return ""
 
@@ -358,6 +433,31 @@ func special_toll(uid: int) -> String:
 	return err
 
 
+func _finish_reward() -> void:
+	if pending_act_clear:
+		pending_act_clear = false
+		EchoStore.save_echo(act, echo_snapshot())
+		var acts := int(Catalog.rules.get("acts", 2))
+		if act < acts:
+			act += 1
+			map = MapGen.generate(seed, act)
+			node_id = ""
+			phase = "map"
+			return
+		phase = "victory"
+		return
+	phase = "map"
+
+
+func echo_snapshot() -> Dictionary:
+	var snap := player_snapshot()
+	var stamp := Time.get_datetime_string_from_system(true).split("T")[0]
+	snap["won_at"] = stamp
+	snap["display_name"] = "Echo of %s" % stamp
+	snap["source"] = "local"
+	return snap
+
+
 func player_snapshot() -> Dictionary:
 	var rows: Array = []
 	for item in board:
@@ -402,6 +502,32 @@ func ghost_for_run() -> Dictionary:
 		"hero_level": level(), "slots": slots, "hp": ghost_hp, "max_hp": ghost_hp,
 		"name": str(picked["name"]), "board": rows, "stash": [], "sim_version": "1",
 	}
+
+
+func _echo_fighter() -> Fighter:
+	var snap := EchoStore.load_echo(act)
+	if snap.is_empty():
+		var guardian := Catalog.make_enemy(str(Catalog.rules["boss_enemy"]), 2000, null, _node_row(), act)
+		guardian.fighter_name = "Ashen Gaoler"
+		return guardian
+	return _fighter_from_snapshot(snap)
+
+
+func _fighter_from_snapshot(snap: Dictionary) -> Fighter:
+	var body := Fighter.new()
+	body.id = "enemy"
+	body.fighter_name = str(snap.get("display_name", snap.get("name", "Your Echo")))
+	body.side = "enemy"
+	body.max_hp = int(snap["max_hp"])
+	body.hp = mini(int(snap.get("hp", snap["max_hp"])), body.max_hp)
+	body.archetype = "wraith"
+	var uid := 2000
+	for row in snap.get("board", []):
+		uid += 1
+		var item := Catalog.make_item(str(row["item"]), str(row["tier"]), int(row["slot"]), uid)
+		item.enchant = str(row.get("enchant", ""))
+		body.items.append(item)
+	return body
 
 
 func _ghost_fighter() -> Fighter:
@@ -696,6 +822,16 @@ func _detach(uid: int) -> void:
 		if (item as ItemState).uid != uid:
 			next_stash.append(item)
 	stash = next_stash
+
+
+func _overlaps_board(slot: int, size: int, ignore_uid: int) -> bool:
+	for other in board:
+		var card: ItemState = other
+		if card.uid == ignore_uid:
+			continue
+		if _overlaps(slot, size, card.slot, card.size):
+			return true
+	return false
 
 
 func _overlaps(slot_a: int, size_a: int, slot_b: int, size_b: int) -> bool:

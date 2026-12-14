@@ -8,9 +8,10 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
+	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
-	var title := GrimUI.label("Choose a calling", 42, GrimUI.title_font(), Color(0.93, 0.86, 0.72))
-	title.position = Vector2(360, 28)
+	var title := GrimUI.banner("Choose a calling", 520)
+	title.position = Vector2(380, 18)
 	root.add_child(title)
 	_plaque(root, Vector2(70, 110), "Mage", "res://assets/ui/portraits/hero_occultist.png", "Robes, a staff, and whatever the road will sell. The lane does the walking.", false)
 	_plaque(root, Vector2(470, 110), "Knight", "res://assets/ui/portraits/hero_warrior.png", "Sealed. The oath is not yours yet.", true)
@@ -34,7 +35,7 @@ func _plaque(root: Control, at: Vector2, title: String, portrait: String, blurb:
 	var panel := Panel.new()
 	panel.position = at
 	panel.size = Vector2(340, 480)
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	if sealed:
 		panel.modulate = Color(0.55, 0.55, 0.55)
 	root.add_child(panel)
@@ -45,16 +46,16 @@ func _plaque(root: Control, at: Vector2, title: String, portrait: String, blurb:
 	face.position = Vector2(70, 24)
 	face.size = Vector2(200, 200)
 	panel.add_child(face)
-	var name := GrimUI.label(title, 32, GrimUI.title_font(), Color(0.28, 0.13, 0.08))
+	var name := GrimUI.cream(title, 32, GrimUI.title_font())
 	name.position = Vector2(24, 230)
 	panel.add_child(name)
-	var body := GrimUI.label(blurb, 18, GrimUI.body_font(), Color(0.33, 0.2, 0.12))
+	var body := GrimUI.cream(blurb, 18)
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.position = Vector2(24, 280)
 	body.size = Vector2(290, 120)
 	panel.add_child(body)
 	if sealed:
-		var lock := GrimUI.label("SEALED", 22, GrimUI.title_font(), Color(0.35, 0.16, 0.12))
+		var lock := GrimUI.cream("SEALED", 22, GrimUI.title_font())
 		lock.position = Vector2(24, 420)
 		panel.add_child(lock)
 

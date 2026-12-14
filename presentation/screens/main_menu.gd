@@ -12,6 +12,18 @@ func _ready() -> void:
 	if cap == "map":
 		_boot_map()
 		return
+	if cap == "rest" or cap == "trainer" or cap == "reward":
+		_boot_wayside(cap)
+		return
+	if cap == "prefight":
+		_boot_prefight()
+		return
+	if cap == "echo":
+		_boot_echo()
+		return
+	if cap == "act2":
+		_boot_act2()
+		return
 	if cap == "board":
 		_boot_board()
 		return
@@ -39,20 +51,20 @@ func _build() -> void:
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	panel.offset_right = 460
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	panel.offset_right = 480
+	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 48
-	box.offset_top = 72
+	box.offset_top = 64
 	box.offset_right = -36
-	box.offset_bottom = -36
-	box.add_theme_constant_override("separation", 16)
+	box.offset_bottom = -48
+	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	var title := GrimUI.label("Ashmarch", 64, load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf"), Color(0.28, 0.12, 0.08))
+	var title := GrimUI.cream("Ashmarch", 78, load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf"))
 	box.add_child(title)
-	box.add_child(GrimUI.label("A staff against the barrow dark.", 20, GrimUI.body_font(), Color(0.35, 0.22, 0.14)))
+	box.add_child(GrimUI.cream("A staff against the barrow dark.", 22))
 	box.add_child(HSeparator.new())
 	var begin := GrimUI.button("New Run")
 	begin.pressed.connect(func() -> void:
@@ -69,6 +81,9 @@ func _build() -> void:
 	var quit := GrimUI.button("Quit")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	box.add_child(quit)
+	var version := GrimUI.cream("Version %s" % str(ProjectSettings.get_setting("application/config/version")), 16)
+	version.position = Vector2(28, 680)
+	root.add_child(version)
 	if OS.get_environment("ASHMARCH_CAPTURE") == "menu":
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -76,9 +91,21 @@ func _build() -> void:
 		get_tree().quit()
 
 
+var _camera: Camera3D
+
+
+func _process(_delta: float) -> void:
+	if _camera == null:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	_camera.position.x = sin(t * 0.12) * 0.45
+	_camera.position.y = 1.85 + sin(t * 0.2) * 0.06
+
+
 func _lane() -> void:
 	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
 	add_child(lane)
+	_camera = lane.get_node("Camera") as Camera3D
 	for child in lane.get_node("Fighters").get_children():
 		child.queue_free()
 	var mage := UnitAvatar.new()
@@ -94,7 +121,64 @@ func _boot_map() -> void:
 	App.run.note_victory()
 	while App.run.picks_left > 0:
 		App.run.skip_offer()
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if int(node["row"]) == 8:
+			App.run.node_id = str(id)
+			break
 	App.go_map()
+
+
+func _boot_wayside(kind: String) -> void:
+	App.prepare(11)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	if kind == "reward":
+		App.run.note_victory()
+	else:
+		App.run.phase = kind
+	App.go_wayside()
+
+
+func _boot_prefight() -> void:
+	App.prepare(15)
+	App.run.offers = [
+		{"item_id": "ember_bolt", "tier": "bronze"},
+		{"item_id": "seeker", "tier": "bronze"},
+		{"item_id": "kindling", "tier": "bronze"},
+	]
+	App.run.choose_starter("ember_bolt")
+	App.go_battle()
+
+
+func _boot_echo() -> void:
+	App.prepare(15)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	var snap := App.run.echo_snapshot()
+	snap["display_name"] = "Your Echo"
+	EchoStore.save_echo(1, snap)
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if str(node["type"]) == "boss":
+			App.run.node_id = str(id)
+			break
+	App.run.phase = "fight"
+	App.run.pending_enemy = "echo"
+	App.go_battle()
+
+
+func _boot_act2() -> void:
+	App.prepare(11)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	App.run.act = 2
+	App.run.map = MapGen.generate(11, 2)
+	App.run.node_id = ""
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if int(node["row"]) == 8:
+			App.run.node_id = str(id)
+			break
+	App.run.phase = "map"
+	App.go_map.call_deferred()
 
 
 func _boot_board() -> void:
