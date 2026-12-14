@@ -51,11 +51,11 @@ func build(host_status: Label = null, card_h: float = 168.0, board_w: float = 90
 	for item in App.run.board:
 		var card: ItemState = item
 		_add_card(card, _socket_pos(card.slot), _slot_h)
-	var index := 0
+	var cursor := _origin.x
 	for item in App.run.stash:
 		var kept: ItemState = item
-		_add_card(kept, Vector2(_origin.x + float(index) * (_slot_w + _gap), _stash_y), STASH_H)
-		index += 1
+		_add_card(kept, Vector2(cursor, _stash_y), STASH_H)
+		cursor += float(kept.size) * _slot_w + _gap
 	queue_redraw()
 
 
@@ -319,7 +319,7 @@ func _draw() -> void:
 		var well := Rect2(Vector2(_origin.x + float(index) * (_slot_w + _gap), _stash_y), Vector2(_slot_w, STASH_H))
 		draw_rect(well, Color(0.03, 0.02, 0.015, 0.55))
 		draw_rect(well, Color(0.45, 0.32, 0.18, 0.75), false, 2.0)
-	_ink(Vector2(18, _stash_y - 8), "Stash  %d / %d" % [App.run.stash.size(), wells], 20, 280)
+	_ink(Vector2(18, _stash_y - 8), "Stash  %d / %d" % [App.run.stash_used(), wells], 20, 280)
 
 
 var _fit: ColorRect
@@ -368,7 +368,7 @@ func _preview_stash(over: bool) -> void:
 	_stash_mark.position = Vector2(x, _stash_y)
 	var piece := App.run._find(_drag_uid)
 	var span := piece.size if piece != null else 1
-	_stash_mark.size = Vector2(float(span) * _slot_w, STASH_H)
+	_stash_mark.size = Vector2(float(span) * _slot_w + float(maxi(span - 1, 0)) * _gap, STASH_H)
 	_stash_mark.color = Color(0.25, 0.72, 0.32, 0.45) if err == "" else Color(0.75, 0.18, 0.14, 0.5)
 	add_child(_stash_mark)
 	if err != "" and _status != null:

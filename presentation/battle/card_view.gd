@@ -25,6 +25,8 @@ var _veil: ColorRect
 var _sweep: ShaderMaterial
 var _tier: int = 0
 var _edge: Color = TIER_EDGE[0]
+var _used_w := SLOT_W
+var _used_gap := GAP
 
 
 func setup(skill: ItemState, _side: String = "", slot_w: float = -1.0, slot_h: float = -1.0, gap: float = -1.0) -> void:
@@ -32,12 +34,14 @@ func setup(skill: ItemState, _side: String = "", slot_w: float = -1.0, slot_h: f
 	skill_id = skill.card_id
 	_tier = skill.tier
 	_edge = TIER_EDGE.get(skill.tier, TIER_EDGE[0])
-	var used_w := SLOT_W if slot_w < 0.0 else slot_w
+	_used_w = SLOT_W if slot_w < 0.0 else slot_w
 	var used_h := SLOT_H if slot_h < 0.0 else slot_h
-	var used_gap := GAP if gap < 0.0 else gap
-	var width := skill.size * used_w + float(skill.size - 1) * used_gap
+	_used_gap = GAP if gap < 0.0 else gap
+	var width := float(skill.size) * _used_w + float(skill.size - 1) * _used_gap
 	custom_minimum_size = Vector2(width, used_h)
 	size = custom_minimum_size
+	offset_right = offset_left + width
+	offset_bottom = offset_top + used_h
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var big := used_h >= 160.0
 	var icon := TextureRect.new()
@@ -98,9 +102,12 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2(thick + 4.0, thick + 4.0), size - Vector2(thick + 4.0, thick + 4.0) * 2.0), Color(edge.r, edge.g, edge.b, 0.45), false, 1.5)
 	if item == null:
 		return
-	var pip_y := size.y - 12.0
+	var pip_y := size.y - 14.0
 	for index in item.size:
-		draw_circle(Vector2(12.0 + float(index) * 9.0, pip_y), 2.6, edge.lightened(0.2))
+		var cx := (float(index) + 0.5) * _used_w + float(index) * _used_gap
+		draw_circle(Vector2(cx, pip_y), 4.0, edge.lightened(0.35))
+	if item.size > 1:
+		draw_string(GrimUI.strong_font(), Vector2(size.x - 36.0, 20.0), "x%d" % item.size, HORIZONTAL_ALIGNMENT_RIGHT, 28.0, 14, edge.lightened(0.4))
 	if item.cd_us > 0:
 		var cd := "%.0fs" % (float(item.cd_us) / 1000000.0)
 		draw_string(GrimUI.strong_font(), Vector2(8, 18), cd, HORIZONTAL_ALIGNMENT_LEFT, size.x - 12, 13, edge.lightened(0.35))
