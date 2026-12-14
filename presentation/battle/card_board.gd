@@ -15,8 +15,16 @@ func build(entity: Fighter, side: String) -> void:
 	for child in get_children():
 		child.queue_free()
 	_cards.clear()
-	_slots = 10 if side == "enemy" else 5
-	var width := _slots * CardView.SLOT_W + float(_slots - 1) * CardView.GAP
+	if side == "enemy":
+		var used := 0
+		for item in entity.items:
+			var piece: ItemState = item
+			used = maxi(used, piece.slot + piece.size)
+		_slots = maxi(used, 1)
+	else:
+		_slots = 5
+	var slots_width := _slots * CardView.SLOT_W + float(maxi(_slots - 1, 0)) * CardView.GAP
+	var width := maxf(slots_width, 420.0)
 	custom_minimum_size = Vector2(width, _slot_origin_y + CardView.SLOT_H)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -41,16 +49,14 @@ func build(entity: Fighter, side: String) -> void:
 	_status.size = Vector2(width, 18)
 	add_child(_status)
 
-	var x := 0.0
 	for item in entity.items:
 		var card := CardView.new()
 		var piece: ItemState = item
 		card.setup(piece, side)
 		card.skill_id = str(piece.uid)
-		card.position = Vector2(x, _slot_origin_y)
+		card.position = Vector2(float(piece.slot) * (CardView.SLOT_W + CardView.GAP), _slot_origin_y)
 		add_child(card)
 		_cards[str(piece.uid)] = card
-		x += card.size.x + CardView.GAP
 	refresh(entity)
 	queue_redraw()
 
