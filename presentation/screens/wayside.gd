@@ -1,5 +1,9 @@
 extends Node
 
+var _reward_loadout: Loadout
+var _reward_item: ItemState
+var _reward_from := Vector2.ZERO
+
 func _ready() -> void:
 	_lane()
 	var layer := CanvasLayer.new()
@@ -14,12 +18,15 @@ func _ready() -> void:
 	GrimUI.full_rect(shade)
 	root.add_child(shade)
 	root.add_child(GrimUI.vignette())
+	var run := App.run
+	if run.phase == "reward":
+		_reward_screen(root)
+		return
 	var panel := Panel.new()
 	panel.position = Vector2(160, 70)
 	panel.size = Vector2(720, 560)
 	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(panel)
-	var run := App.run
 	match run.phase:
 		"reward":
 			_title(panel, "What the dead leave")
@@ -175,6 +182,79 @@ func _offers(panel: Control) -> void:
 		App.run.skip_offer()
 		App.follow_phase()
 	)
+
+
+func _reward_screen(root: Control) -> void:
+	var banner := GrimUI.banner("A find", 360)
+	banner.position = Vector2(24, 12)
+	root.add_child(banner)
+	var tally := GrimUI.cream("+%d" % App.run.last_gold_gain, 28, GrimUI.title_font())
+	tally.position = Vector2(420, 18)
+	root.add_child(tally)
+	var coin := TextureRect.new()
+	coin.texture = GrimUI.stat_icon("gold")
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	coin.position = Vector2(520, 16)
+	coin.size = Vector2(36, 36)
+	coin.modulate = Color(0.95, 0.78, 0.35)
+	root.add_child(coin)
+	var run := App.run
+	if run.offers.is_empty():
+		return
+	var entry = run.offers[0]
+	var item_id := str(entry["item_id"])
+	var tier_name := str(entry["tier"])
+	var item := Catalog.make_item(item_id, tier_name, 0, 0)
+	var card := CardView.new()
+	card.setup(item)
+	card.position = Vector2(40, 90)
+	card.gui_input.connect(_reward_input.bind(item, card))
+	root.add_child(card)
+	var loadout := Loadout.new()
+	loadout.position = Vector2(16, 240)
+	loadout.build(null, 140.0, 900.0)
+	root.add_child(loadout)
+	_reward_loadout = loadout
+	_reward_item = item
+	var skip := GrimUI.button("Skip", 180)
+	skip.position = Vector2(1060, 100)
+	skip.pressed.connect(func() -> void:
+		App.run.skip_offer()
+		App.follow_phase()
+	)
+	root.add_child(skip)
+	if OS.get_environment("ASHMARCH_CAPTURE") == "reward":
+		var ghost := CardView.new()
+		ghost.setup(item)
+		ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ghost.modulate = Color(1, 1, 1, 0.8)
+		ghost.z_index = 30
+		root.add_child(ghost)
+		ghost.position = loadout.position + loadout._socket_pos(1) + Vector2(12, -16)
+		loadout.show_offer_fit(item.size, ghost.global_position + ghost.size * 0.5, true)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "reward.png")
+		get_tree().quit()
+
+
+func _reward_input(event: InputEvent, item: ItemState, card: CardView) -> void:
+	if not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT or _reward_loadout == null:
+		return
+	if event.pressed:
+		_reward_from = card.global_position
+	else:
+		if event.global_position.distance_to(_reward_from) < 12.0:
+			return
+		var target := _reward_loadout.drop_target(event.global_position)
+		var zone := str(target.get("zone", ""))
+		if zone != "board" and zone != "stash":
+			return
+		var slot := int(target["slot"]) if zone == "board" else -1
+		var err := App.run.take_offer_onto(item.card_id, slot)
+		if err == "":
+			App.follow_phase()
 
 
 func _title(panel: Control, text: String) -> void:

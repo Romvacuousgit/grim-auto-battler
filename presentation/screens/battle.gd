@@ -29,6 +29,11 @@ func _ready() -> void:
 	_hero.position = Vector3(-3.2, 0, 0)
 	_hero.face_hero()
 	var enemy_id := App.run.pending_enemy if App.run.pending_enemy != "" else str(Catalog.rules["opening_enemy"])
+	var echo := App.run.is_echo_fight() and App.run.has_echo()
+	if echo:
+		enemy_id = "ghost"
+	elif App.run.is_echo_fight():
+		enemy_id = str(Catalog.rules["boss_enemy"])
 	_enemy = UnitAvatar.new()
 	mount.add_child(_enemy)
 	_enemy.setup(UnitAvatar.key_for_enemy(enemy_id))
@@ -59,7 +64,7 @@ func _ready() -> void:
 	root.add_child(divider)
 	_enemy_portrait = PortraitFrame.new()
 	root.add_child(_enemy_portrait)
-	_enemy_portrait.setup(UnitAvatar.key_for_enemy(enemy_id), enemy.fighter_name, true)
+	_enemy_portrait.setup(UnitAvatar.key_for_enemy(enemy_id), enemy.fighter_name, true, echo)
 	_hero_portrait = PortraitFrame.new()
 	root.add_child(_hero_portrait)
 	_hero_portrait.setup("occultist", hero.fighter_name, false)
@@ -81,8 +86,32 @@ func _ready() -> void:
 	_pause_panel.visible = false
 	_debug_panel.visible = false
 	_refresh()
-	_fighting = true
-	if OS.get_environment("ASHMARCH_CAPTURE") == "combat" or OS.get_environment("ASHMARCH_CAPTURE") == "boss":
+	var opening := App.run.phase == "opening"
+	_fighting = not opening
+	if opening:
+		var begin := GrimUI.button("Begin the fight", 320)
+		begin.position = Vector2(480, 330)
+		begin.pressed.connect(func() -> void:
+			Sfx.click()
+			begin.visible = false
+			_fighting = true
+		)
+		root.add_child(begin)
+	var cap := OS.get_environment("ASHMARCH_CAPTURE")
+	if cap == "prefight":
+		_fighting = false
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "prefight.png")
+		get_tree().quit()
+	if cap == "echo":
+		_fighting = false
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		GrimUI.save_shot(self, "echo.png")
+		get_tree().quit()
+	if cap == "combat" or cap == "boss":
+		_fighting = true
 		for _i in 30:
 			_apply(CombatSim.step(_state))
 		var shown: Fighter = _state["hero"]

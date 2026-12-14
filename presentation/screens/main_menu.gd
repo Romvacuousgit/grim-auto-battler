@@ -12,8 +12,17 @@ func _ready() -> void:
 	if cap == "map":
 		_boot_map()
 		return
-	if cap == "rest" or cap == "trainer":
+	if cap == "rest" or cap == "trainer" or cap == "reward":
 		_boot_wayside(cap)
+		return
+	if cap == "prefight":
+		_boot_prefight()
+		return
+	if cap == "echo":
+		_boot_echo()
+		return
+	if cap == "act2":
+		_boot_act2()
 		return
 	if cap == "board":
 		_boot_board()
@@ -123,8 +132,53 @@ func _boot_map() -> void:
 func _boot_wayside(kind: String) -> void:
 	App.prepare(11)
 	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
-	App.run.phase = kind
+	if kind == "reward":
+		App.run.note_victory()
+	else:
+		App.run.phase = kind
 	App.go_wayside()
+
+
+func _boot_prefight() -> void:
+	App.prepare(15)
+	App.run.offers = [
+		{"item_id": "ember_bolt", "tier": "bronze"},
+		{"item_id": "seeker", "tier": "bronze"},
+		{"item_id": "kindling", "tier": "bronze"},
+	]
+	App.run.choose_starter("ember_bolt")
+	App.go_battle()
+
+
+func _boot_echo() -> void:
+	App.prepare(15)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	var snap := App.run.echo_snapshot()
+	snap["display_name"] = "Your Echo"
+	EchoStore.save_echo(1, snap)
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if str(node["type"]) == "boss":
+			App.run.node_id = str(id)
+			break
+	App.run.phase = "fight"
+	App.run.pending_enemy = "echo"
+	App.go_battle()
+
+
+func _boot_act2() -> void:
+	App.prepare(11)
+	App.run.choose_starter(str(App.run.offers[0]["item_id"]))
+	App.run.act = 2
+	App.run.map = MapGen.generate(11, 2)
+	App.run.node_id = ""
+	for id in App.run.map["nodes"].keys():
+		var node: Dictionary = App.run.map["nodes"][id]
+		if int(node["row"]) == 8:
+			App.run.node_id = str(id)
+			break
+	App.run.phase = "map"
+	App.go_map.call_deferred()
 
 
 func _boot_board() -> void:

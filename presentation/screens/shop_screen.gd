@@ -1,10 +1,20 @@
 extends Node
 
+var _root: Control
+var _loadout: Loadout
+var _ghost: CardView
+var _drag_index := -1
+var _drag_item: ItemState
+var _drag_from := Vector2.ZERO
+var _note: Label
+
+
 func _ready() -> void:
 	_lane()
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var root := Control.new()
+	_root = Control.new()
+	var root := _root
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = GrimUI.theme()
@@ -40,29 +50,13 @@ func _ready() -> void:
 		var card := CardView.new()
 		card.setup(item)
 		card.position = Vector2(x, 84)
+		card.gui_input.connect(_ware_input.bind(index, item, card))
 		root.add_child(card)
-		var tag := Button.new()
-		tag.text = str(int(row["price"]))
-		tag.theme = GrimUI.theme()
-		tag.focus_mode = Control.FOCUS_NONE
-		tag.position = Vector2(x, 84 + card.size.y - 6)
-		tag.custom_minimum_size = Vector2(card.size.x, 36)
-		tag.add_theme_font_override("font", GrimUI.title_font())
-		tag.add_theme_font_size_override("font_size", 18)
-		tag.add_theme_color_override("font_color", GrimUI.CREAM)
-		tag.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.01, 0.9))
-		tag.add_theme_constant_override("outline_size", 4)
-		var plate := GrimUI.panel_style(Color(0.16, 0.09, 0.05, 0.94), Color(0.86, 0.68, 0.32), 2)
-		tag.add_theme_stylebox_override("normal", plate)
-		tag.add_theme_stylebox_override("hover", plate)
-		tag.add_theme_stylebox_override("pressed", plate)
-		var which := index
-		tag.pressed.connect(func() -> void:
-			Sfx.play("res://assets/audio/sfx/shop/coins_01.ogg")
-			var err := App.run.buy(which)
-			if err == "":
-				App.go_shop()
-		)
+		var tag := Panel.new()
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag.position = Vector2(x, 84 + card.size.y - 8)
+		tag.size = Vector2(card.size.x, 34)
+		tag.add_theme_stylebox_override("panel", GrimUI.panel_style(Color(0.12, 0.07, 0.04, 0.94), Color(0.86, 0.68, 0.32), 2))
 		root.add_child(tag)
 		var mark := TextureRect.new()
 		mark.texture = GrimUI.stat_icon("gold")
@@ -73,16 +67,23 @@ func _ready() -> void:
 		mark.size = Vector2(26, 26)
 		mark.modulate = Color(0.95, 0.78, 0.35)
 		tag.add_child(mark)
+		var price := GrimUI.cream(str(int(row["price"])), 18, GrimUI.title_font())
+		price.position = Vector2(34, 4)
+		tag.add_child(price)
 		x += card.size.x + 14
 	var bin := SellBin.new()
 	bin.position = Vector2(1040, 340)
 	root.add_child(bin)
-	var carried := Loadout.new()
-	carried.sell_enabled = true
-	carried.sell_bin = bin
-	carried.position = Vector2(16, 250)
-	carried.build(null, 150.0, 860.0)
-	root.add_child(carried)
+	_note = GrimUI.cream("", 18)
+	_note.position = Vector2(240, 668)
+	_note.size = Vector2(500, 28)
+	root.add_child(_note)
+	_loadout = Loadout.new()
+	_loadout.sell_enabled = true
+	_loadout.sell_bin = bin
+	_loadout.position = Vector2(16, 250)
+	_loadout.build(_note, 150.0, 860.0)
+	root.add_child(_loadout)
 	var reroll := GrimUI.button("Reroll %d" % App.run.shop_reroll, 200)
 	reroll.position = Vector2(24, 662)
 	reroll.pressed.connect(func() -> void:
@@ -102,6 +103,62 @@ func _ready() -> void:
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "shop.png")
 		get_tree().quit()
+
+
+func _ware_input(event: InputEvent, index: int, item: ItemState, card: CardView) -> void:
+	if not (event is InputEventMouseButton) or event.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if event.pressed:
+		_drag_index = index
+		_drag_item = item
+		_drag_from = card.global_position
+		_ghost = CardView.new()
+		_ghost.setup(item)
+		_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_ghost.modulate = Color(1, 1, 1, 0.85)
+		_ghost.z_index = 40
+		_root.add_child(_ghost)
+		_ghost.global_position = card.global_position
+	else:
+		_drop_ware(event.global_position)
+
+
+func _process(_delta: float) -> void:
+	if _ghost == null or _drag_item == null or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	var mouse := get_viewport().get_mouse_position()
+	_ghost.global_position = mouse - _ghost.size * 0.3
+	var target := _loadout.drop_target(mouse)
+	var slot := int(target.get("slot", -1))
+	var zone := str(target.get("zone", ""))
+	var dest := slot if zone == "board" else -1
+	var fits := zone != "" and zone != "sell" and App.run.buy_problem(_drag_index, dest) == ""
+	_loadout.show_offer_fit(_drag_item.size, mouse, fits)
+
+
+func _drop_ware(at: Vector2) -> void:
+	if _ghost != null:
+		_ghost.queue_free()
+		_ghost = null
+	if _drag_index < 0:
+		return
+	var moved := at.distance_to(_drag_from) > 12.0
+	var index := _drag_index
+	_drag_index = -1
+	_loadout.clear_preview()
+	if not moved:
+		return
+	var target := _loadout.drop_target(at)
+	var zone := str(target.get("zone", ""))
+	if zone != "board" and zone != "stash":
+		_note.text = "It snaps back."
+		return
+	var slot := int(target["slot"]) if zone == "board" else -1
+	var err := App.run.buy_onto(index, slot)
+	_note.text = "Bought." if err == "" else err
+	if err == "":
+		Sfx.play("res://assets/audio/sfx/shop/coins_01.ogg")
+		App.go_shop()
 
 
 func _lane() -> void:

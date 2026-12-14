@@ -2,6 +2,7 @@ class_name PortraitFrame
 extends Control
 ## Ornate bust with a thick life bar. The number and any shield sit on the bar.
 
+var _spectral := false
 var _name_above := true
 var _display := ""
 var _hp := 1
@@ -10,8 +11,9 @@ var _shield := 0
 var _bust := Rect2(46, 28, 158, 132)
 
 
-func setup(unit_key: String, display_name: String, name_above: bool) -> void:
+func setup(unit_key: String, display_name: String, name_above: bool, spectral: bool = false) -> void:
 	_name_above = name_above
+	_spectral = spectral
 	_display = display_name
 	custom_minimum_size = Vector2(240, 148)
 	size = custom_minimum_size
@@ -86,7 +88,8 @@ func set_hp(current: int, maximum: int, shield: int = 0) -> void:
 func _draw() -> void:
 	var frame := _bust.grow(8)
 	draw_rect(frame, Color(0.07, 0.045, 0.035, 0.96))
-	draw_rect(frame, Color(0.62, 0.46, 0.26), false, 3.0)
+	var rim := Color(0.62, 0.85, 0.95) if _spectral else Color(0.62, 0.46, 0.26)
+	draw_rect(frame, rim, false, 3.0)
 	draw_rect(frame.grow(-5), Color(0.32, 0.22, 0.14), false, 1.5)
 	for corner in [frame.position, frame.position + Vector2(frame.size.x, 0), frame.position + Vector2(0, frame.size.y), frame.end]:
 		draw_circle(corner, 4.5, Color(0.78, 0.62, 0.36))

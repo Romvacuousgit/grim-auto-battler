@@ -144,14 +144,21 @@ static func make_item(item_id: String, tier_name: String, slot: int, uid: int) -
 	return item
 
 
-static func make_enemy(enemy_id: String, uid_start: int, rng: RngStream = null, map_row: int = 0) -> Fighter:
+static func act_scale(act: int) -> float:
+	ensure()
+	var table: Array = rules.get("act_enemy_scale", [1.0])
+	return float(table[clampi(act - 1, 0, table.size() - 1)])
+
+
+static func make_enemy(enemy_id: String, uid_start: int, rng: RngStream = null, map_row: int = 0, act: int = 1) -> Fighter:
 	ensure()
 	var row: Dictionary = enemies[enemy_id]
 	var body := Fighter.new()
 	body.id = "enemy"
 	body.fighter_name = pretty_name(enemy_id)
 	body.side = "enemy"
-	body.max_hp = int(row["hp"])
+	var scale := act_scale(act)
+	body.max_hp = int(round(float(row["hp"]) * scale))
 	body.hp = body.max_hp
 	body.alive = true
 	body.archetype = _archetype(enemy_id)
@@ -162,8 +169,17 @@ static func make_enemy(enemy_id: String, uid_start: int, rng: RngStream = null, 
 		var tier_name := str(entry.get("tier", "bronze"))
 		if rng != null:
 			tier_name = higher_tier(tier_name, roll_tier(rng, map_row))
-		body.items.append(make_item(str(entry["item"]), tier_name, int(entry["slot"]), uid))
+		var piece := make_item(str(entry["item"]), tier_name, int(entry["slot"]), uid)
+		if scale > 1.001:
+			_scale_effects(piece, scale)
+		body.items.append(piece)
 	return body
+
+
+static func _scale_effects(item: ItemState, scale: float) -> void:
+	for effect in item.effects:
+		if str(effect["op"]) in ["damage", "burn", "shield", "heal"]:
+			effect["n"] = int(round(float(effect["n"]) * scale))
 
 
 static func level_for_xp(total_xp: int) -> Dictionary:

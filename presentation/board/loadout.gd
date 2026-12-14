@@ -88,6 +88,42 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+func clear_preview() -> void:
+	_hover_slot = -1
+	if _fit != null:
+		_fit.queue_free()
+		_fit = null
+
+
+func drop_target(global_pos: Vector2) -> Dictionary:
+	if sell_bin != null and sell_bin.get_global_rect().has_point(global_pos):
+		return {"zone": "sell", "slot": -1}
+	var local: Vector2 = get_global_transform().affine_inverse() * global_pos
+	if local.y >= _stash_y - 10.0 and local.y <= _stash_y + STASH_H + 16.0:
+		return {"zone": "stash", "slot": -1}
+	var slot := _slot_at(local)
+	if slot >= 0:
+		return {"zone": "board", "slot": slot}
+	return {"zone": "", "slot": -1}
+
+
+func show_offer_fit(size: int, global_pos: Vector2, fits: bool) -> void:
+	var target := drop_target(global_pos)
+	_hover_slot = int(target["slot"]) if str(target["zone"]) == "board" else -1
+	_hover_ok = fits and _hover_slot >= 0
+	if _fit != null:
+		_fit.queue_free()
+		_fit = null
+	if _hover_slot >= 0:
+		_fit = ColorRect.new()
+		_fit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fit.z_index = 18
+		_fit.position = _socket_pos(_hover_slot)
+		_fit.size = Vector2(float(size) * _slot_w + float(maxi(size - 1, 0)) * _gap, _slot_h)
+		_fit.color = Color(0.25, 0.72, 0.32, 0.5) if fits else Color(0.75, 0.18, 0.14, 0.5)
+		add_child(_fit)
+
+
 func _socket_pos(index: int) -> Vector2:
 	return Vector2(_origin.x + float(index) * (_slot_w + _gap), _origin.y)
 
