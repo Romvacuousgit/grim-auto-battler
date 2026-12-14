@@ -6,6 +6,7 @@ extends RefCounted
 const INK := Color(0.045, 0.04, 0.035, 0.92)
 const PANEL := Color(0.07, 0.055, 0.048, 0.9)
 const BONE := Color(0.86, 0.78, 0.64)
+const CREAM := Color(0.97, 0.92, 0.8)
 const BONE_DIM := Color(0.62, 0.54, 0.44)
 const EMBER := Color(0.86, 0.48, 0.24)
 const BLOOD := Color(0.55, 0.16, 0.13)
@@ -62,8 +63,14 @@ static func label(text: String, size: int, font: Font, color: Color) -> Label:
 	node.add_theme_font_override("font", font)
 	node.add_theme_font_size_override("font_size", size)
 	node.add_theme_color_override("font_color", color)
+	node.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.015, 0.92))
+	node.add_theme_constant_override("outline_size", 5)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return node
+
+
+static func cream(text: String, size: int, font: Font = null) -> Label:
+	return label(text, size, body_font() if font == null else font, CREAM)
 
 
 static func button(text: String, wide: float = 280.0) -> Button:
@@ -73,7 +80,9 @@ static func button(text: String, wide: float = 280.0) -> Button:
 	node.focus_mode = Control.FOCUS_ALL
 	node.custom_minimum_size = Vector2(wide, 52)
 	node.add_theme_font_override("font", strong_font())
-	node.add_theme_font_size_override("font_size", 18)
+	node.add_theme_font_size_override("font_size", 20)
+	node.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.015, 0.9))
+	node.add_theme_constant_override("outline_size", 4)
 	var ink := Color(0.95, 0.86, 0.68)
 	node.add_theme_color_override("font_color", ink)
 	node.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.82))
@@ -170,6 +179,13 @@ static func save_shot(host: Node, filename: String) -> void:
 	var path := directory.path_join(filename)
 	image.save_png(path)
 	print("SHOT ", path)
+
+
+static func dark_plate() -> StyleBox:
+	var box := _plate(Color(0.07, 0.045, 0.035, 0.82), Color(0.74, 0.54, 0.28), 2)
+	box.shadow_color = Color(0, 0, 0, 0.45)
+	box.shadow_size = 12
+	return box
 
 
 static func parchment() -> StyleBox:

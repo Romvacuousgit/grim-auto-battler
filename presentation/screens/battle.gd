@@ -213,9 +213,9 @@ func _menu_panel(title: String, labels: PackedStringArray) -> Control:
 	var panel := Panel.new()
 	panel.position = Vector2(390, 180)
 	panel.size = Vector2(500, 420)
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	panel.process_mode = Node.PROCESS_MODE_ALWAYS
-	var heading := GrimUI.label(title, 32, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
+	var heading := GrimUI.cream(title, 32, GrimUI.title_font())
 	heading.position = Vector2(28, 20)
 	panel.add_child(heading)
 	var y := 90.0

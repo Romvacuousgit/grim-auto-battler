@@ -2,15 +2,18 @@ class_name Loadout
 extends Control
 ## Drag items across the board and the stash. A bad drop snaps back.
 
-const SLOT_W := 74.0
-const SLOT_H := 108.0
-const GAP := 6.0
 const MAX_SLOTS := 10
+const STASH_H := 112.0
 
 var sell_enabled := false
-var _origin := Vector2(16, 36)
-var _stash_y := 168.0
-var _sell := Rect2()
+var sell_bin: Control
+var _origin := Vector2(18, 52)
+var _stash_y := 240.0
+var _slot_w := 74.0
+var _slot_h := 160.0
+var _gap := 8.0
+var _board_w := 900.0
+var _card_h := 160.0
 var _cards: Array[CardView] = []
 var _selected := -1
 var _ghost: CardView
@@ -22,7 +25,7 @@ var _hover_ok := false
 var _status: Label
 
 
-func build(host_status: Label = null) -> void:
+func build(host_status: Label = null, card_h: float = 168.0, board_w: float = 900.0) -> void:
 	for child in get_children():
 		child.queue_free()
 	_cards.clear()
@@ -30,20 +33,25 @@ func build(host_status: Label = null) -> void:
 	_ghost = null
 	_fit = null
 	_status = host_status
-	_origin = Vector2(16, 48)
-	custom_minimum_size = Vector2(_origin.x * 2.0 + float(MAX_SLOTS) * SLOT_W + float(MAX_SLOTS - 1) * GAP, 360)
+	_card_h = card_h
+	_board_w = board_w
+	_gap = 8.0
+	_slot_h = card_h
+	_slot_w = (_board_w - 36.0 - _gap * float(MAX_SLOTS - 1)) / float(MAX_SLOTS)
+	_origin = Vector2(18, 56)
+	_stash_y = _origin.y + _slot_h + 64.0
+	var extra := 188.0 if sell_enabled else 0.0
+	custom_minimum_size = Vector2(_board_w + extra, _stash_y + STASH_H + 20.0)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	_stash_y = _origin.y + SLOT_H + 36.0
-	_sell = Rect2(size.x - 150.0, 4.0, 136.0, 28.0) if sell_enabled else Rect2()
 	for item in App.run.board:
 		var card: ItemState = item
-		_add_card(card, _socket_pos(card.slot))
-	var x := _origin.x
+		_add_card(card, _socket_pos(card.slot), _slot_h)
+	var index := 0
 	for item in App.run.stash:
 		var kept: ItemState = item
-		_add_card(kept, Vector2(x, _stash_y))
-		x += kept.size * SLOT_W + GAP + 8.0
+		_add_card(kept, Vector2(_origin.x + float(index) * (_slot_w + _gap), _stash_y), STASH_H)
+		index += 1
 	queue_redraw()
 
 
@@ -61,9 +69,9 @@ func pose_for_shot() -> void:
 	queue_redraw()
 
 
-func _add_card(item: ItemState, at: Vector2) -> void:
+func _add_card(item: ItemState, at: Vector2, tall: float) -> void:
 	var card := CardView.new()
-	card.setup(item, "hero", SLOT_W, SLOT_H, GAP)
+	card.setup(item, "hero", _slot_w, tall, _gap)
 	card.position = at
 	card.gui_input.connect(_on_card_input.bind(card))
 	add_child(card)
@@ -81,21 +89,21 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _socket_pos(index: int) -> Vector2:
-	return Vector2(_origin.x + float(index) * (SLOT_W + GAP), _origin.y)
+	return Vector2(_origin.x + float(index) * (_slot_w + _gap), _origin.y)
 
 
 func _slot_at(local: Vector2) -> int:
-	if local.y < _origin.y or local.y > _origin.y + SLOT_H:
+	if local.y < _origin.y or local.y > _origin.y + _slot_h:
 		return -1
 	var along := local.x - _origin.x
-	var pitch := SLOT_W + GAP
+	var pitch := _slot_w + _gap
 	if along < 0.0:
 		return -1
 	var index := int(along / pitch)
 	if index < 0 or index >= MAX_SLOTS:
 		return -1
 	var within := along - float(index) * pitch
-	if within > SLOT_W:
+	if within > _slot_w:
 		return -1
 	return index
 
@@ -115,7 +123,7 @@ func _begin(card: CardView) -> void:
 	_selected = card.item.uid
 	ItemTip.hide_item()
 	_ghost = CardView.new()
-	_ghost.setup(card.item, "hero", SLOT_W, SLOT_H, GAP)
+	_ghost.setup(card.item, "hero", _slot_w, _slot_h, _gap)
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ghost.modulate = Color(1, 1, 1, 0.86)
 	_ghost.z_index = 20
@@ -124,6 +132,7 @@ func _begin(card: CardView) -> void:
 
 
 func _process(_delta: float) -> void:
+	_process_sell_preview()
 	if not _dragging or _ghost == null:
 		return
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and not _ghost.visible:
@@ -162,9 +171,9 @@ func _finish(at: Vector2) -> void:
 		queue_redraw()
 		return
 	var err := ""
-	if sell_enabled and _sell.has_point(local):
+	if sell_enabled and sell_bin != null and sell_bin.get_global_rect().has_point(at):
 		err = App.run.sell(uid)
-	elif local.y >= _stash_y - 8.0 and local.y <= _stash_y + SLOT_H + 8.0:
+	elif local.y >= _stash_y - 8.0 and local.y <= _stash_y + STASH_H + 8.0:
 		err = App.run.to_stash(uid)
 	else:
 		var slot := _slot_at(local)
@@ -198,38 +207,39 @@ func click_slot(slot: int) -> void:
 func _rebuild() -> void:
 	var status := _status
 	var selling := sell_enabled
-	build(status)
+	var bin := sell_bin
+	var tall := _card_h
+	var wide := _board_w
 	sell_enabled = selling
+	sell_bin = bin
+	build(status, tall, wide)
 
 
 func _draw() -> void:
 	var open := App.run.board_slots()
-	draw_string(GrimUI.title_font(), Vector2(_origin.x, 22), "Board  %d / %d" % [App.run.filled_slots(), open], HORIZONTAL_ALIGNMENT_LEFT, 280, 16, Color(0.24, 0.12, 0.08))
+	_wood(Rect2(Vector2(2, 28), Vector2(_board_w - 4, _slot_h + 40)))
+	_wood(Rect2(Vector2(2, _stash_y - 32), Vector2(_board_w - 4, STASH_H + 44)))
+	_ink(Vector2(18, 46), "Slots  %d / %d" % [App.run.filled_slots(), open], 22, 280)
 	for index in MAX_SLOTS:
-		var socket := Rect2(_socket_pos(index), Vector2(SLOT_W, SLOT_H))
+		var socket := Rect2(_socket_pos(index), Vector2(_slot_w, _slot_h))
 		var locked := index >= open
-		draw_rect(socket, Color(0.1, 0.06, 0.04, 0.35 if not locked else 0.18))
-		var lip := Color(0.28, 0.16, 0.1, 0.8)
-		var marked := _dragging and _hover_slot >= 0 and index >= _hover_slot and index < _hover_slot + _footprint()
-		if marked:
-			var wash := Color(0.2, 0.62, 0.28, 0.55) if _hover_ok else Color(0.72, 0.16, 0.12, 0.55)
-			draw_rect(socket, wash)
-			lip = wash.lightened(0.3)
-		draw_rect(socket, lip, false, 3.0 if marked else 2.0)
+		draw_rect(socket, Color(0.03, 0.02, 0.015, 0.72 if not locked else 0.45))
+		draw_rect(socket, Color(0.45, 0.32, 0.18, 0.9), false, 2.0)
 		if locked:
-			var level := _unlock(index)
-			draw_string(GrimUI.body_font(), socket.position + Vector2(4, socket.size.y * 0.55), "Lv %d" % level, HORIZONTAL_ALIGNMENT_LEFT, socket.size.x - 8, 14, Color(0.35, 0.22, 0.14, 0.8))
+			_lock(socket.get_center())
+			_ink(socket.position + Vector2(0, socket.size.y * 0.62), "Lv %d" % _unlock(index), 16, socket.size.x)
 	for item in App.run.board:
 		var card: ItemState = item
 		if card.size <= 1:
 			continue
-		var span := Rect2(_socket_pos(card.slot), Vector2(card.size * SLOT_W + float(card.size - 1) * GAP, SLOT_H))
-		draw_rect(span.grow(2), Color(0.72, 0.52, 0.28, 0.9), false, 2.0)
-	draw_string(GrimUI.title_font(), Vector2(_origin.x, _stash_y - 8), "Stash  %d / %d" % [App.run.stash.size(), App.run.stash_slots()], HORIZONTAL_ALIGNMENT_LEFT, 240, 16, Color(0.24, 0.12, 0.08))
-	if sell_enabled:
-		draw_rect(_sell, Color(0.42, 0.14, 0.1, 0.9))
-		draw_rect(_sell, Color(0.85, 0.55, 0.28), false, 2.0)
-		draw_string(GrimUI.strong_font(), _sell.position + Vector2(0, 20), "Sell", HORIZONTAL_ALIGNMENT_CENTER, _sell.size.x, 16, Color(0.95, 0.86, 0.68))
+		var span := Rect2(_socket_pos(card.slot), Vector2(card.size * _slot_w + float(card.size - 1) * _gap, _slot_h))
+		draw_rect(span.grow(3), Color(0.86, 0.68, 0.36, 0.95), false, 2.0)
+	var wells := App.run.stash_slots()
+	for index in wells:
+		var well := Rect2(Vector2(_origin.x + float(index) * (_slot_w + _gap), _stash_y), Vector2(_slot_w, STASH_H))
+		draw_rect(well, Color(0.03, 0.02, 0.015, 0.55))
+		draw_rect(well, Color(0.45, 0.32, 0.18, 0.75), false, 2.0)
+	_ink(Vector2(18, _stash_y - 8), "Stash  %d / %d" % [App.run.stash.size(), wells], 20, 280)
 
 
 var _fit: ColorRect
@@ -246,7 +256,7 @@ func _paint_fit() -> void:
 	_fit.z_index = 18
 	var span := _footprint()
 	_fit.position = _socket_pos(_hover_slot)
-	_fit.size = Vector2(float(span) * SLOT_W + float(span - 1) * GAP, SLOT_H)
+	_fit.size = Vector2(float(span) * _slot_w + float(span - 1) * _gap, _slot_h)
 	_fit.color = Color(0.25, 0.72, 0.32, 0.5) if _hover_ok else Color(0.75, 0.18, 0.14, 0.5)
 	add_child(_fit)
 
@@ -254,6 +264,36 @@ func _paint_fit() -> void:
 func _footprint() -> int:
 	var item := App.run._find(_drag_uid)
 	return item.size if item != null else 1
+
+
+func _wood(rect: Rect2) -> void:
+	draw_rect(rect, Color(0.09, 0.055, 0.04, 0.92))
+	draw_rect(rect, Color(0.72, 0.52, 0.26), false, 3.0)
+	draw_rect(rect.grow(-6), Color(0.4, 0.28, 0.16, 0.8), false, 1.0)
+	for corner in [rect.position, rect.position + Vector2(rect.size.x, 0), rect.position + Vector2(0, rect.size.y), rect.end]:
+		draw_circle(corner, 4.0, Color(0.86, 0.68, 0.36))
+
+
+func _ink(at: Vector2, text: String, size: int, width: float) -> void:
+	var font := GrimUI.title_font()
+	draw_string(font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, width, size, Color(0, 0, 0, 0.85))
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, width, size, GrimUI.CREAM)
+
+
+func _lock(center: Vector2) -> void:
+	draw_arc(center + Vector2(0, -8), 7, PI, TAU, 10, GrimUI.CREAM, 2.0, true)
+	draw_rect(Rect2(center + Vector2(-8, -2), Vector2(16, 14)), GrimUI.CREAM)
+
+
+func _process_sell_preview() -> void:
+	if sell_bin == null or not sell_bin.has_method("set_preview"):
+		return
+	var show := 0
+	if _dragging and sell_bin.get_global_rect().has_point(get_global_mouse_position()):
+		var item := App.run._find(_drag_uid)
+		if item != null:
+			show = maxi(1, item.price / 2)
+	sell_bin.set_preview(show)
 
 
 func _unlock(index: int) -> int:

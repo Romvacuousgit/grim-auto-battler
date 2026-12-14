@@ -8,12 +8,16 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
-	GrimUI.mount_stage(root)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.015, 0.02, 0.35)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GrimUI.full_rect(shade)
+	root.add_child(shade)
 	root.add_child(GrimUI.vignette())
 	var title := GrimUI.banner("One thing to begin with", 640)
 	title.position = Vector2(320, 28)
 	root.add_child(title)
-	var note := GrimUI.label("Three from the starter pool. Hover a card to read it. The rest of the road is bought, found, or earned.", 18, GrimUI.body_font(), Color(0.8, 0.72, 0.6))
+	var note := GrimUI.cream("Three from the starter pool. Hover a card to read it. The rest of the road is bought, found, or earned.", 20)
 	note.position = Vector2(180, 96)
 	root.add_child(note)
 	var x := 180.0

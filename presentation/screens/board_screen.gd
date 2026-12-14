@@ -1,46 +1,38 @@
 extends Node
 
 var _status: Label
-var _summary: Label
 var _loadout: Loadout
 
 
 func _ready() -> void:
+	_lane()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var root := Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
-	GrimUI.mount_stage(root)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.015, 0.02, 0.45)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GrimUI.full_rect(shade)
+	root.add_child(shade)
 	root.add_child(GrimUI.vignette())
-	var title := GrimUI.banner("The board", 420)
-	title.position = Vector2(40, 12)
+	var title := GrimUI.banner("The board", 360)
+	title.position = Vector2(28, 10)
 	root.add_child(title)
-	_status = GrimUI.label("Drag an item onto the sockets. A bad fit snaps back.", 16, GrimUI.body_font(), Color(0.28, 0.14, 0.08))
-	_status.position = Vector2(480, 28)
-	_status.size = Vector2(420, 24)
+	_status = GrimUI.cream("Drag an item. A bad fit snaps back.", 18)
+	_status.position = Vector2(410, 24)
+	_status.size = Vector2(520, 28)
 	root.add_child(_status)
 	_loadout = Loadout.new()
-	_loadout.position = Vector2(24, 84)
-	_loadout.build(_status)
+	_loadout.position = Vector2(20, 72)
+	_loadout.build(_status, 176.0, 900.0)
 	root.add_child(_loadout)
-	var side := Panel.new()
-	side.position = Vector2(980, 84)
-	side.size = Vector2(276, 520)
-	side.add_theme_stylebox_override("panel", GrimUI.parchment())
-	root.add_child(side)
-	var heading := GrimUI.label("What you carry", 20, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
-	heading.position = Vector2(16, 12)
-	side.add_child(heading)
-	_summary = GrimUI.label("", 15, GrimUI.body_font(), Color(0.26, 0.14, 0.08))
-	_summary.position = Vector2(16, 48)
-	_summary.size = Vector2(246, 450)
-	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	side.add_child(_summary)
-	_fill_summary()
+	_ledger(root)
 	var fuse := GrimUI.button("Fuse a pair", 200)
-	fuse.position = Vector2(24, 652)
+	fuse.position = Vector2(28, 668)
 	fuse.pressed.connect(func() -> void:
 		var err := App.run.fuse_pair()
 		_status.text = "Fused." if err == "" else err
@@ -48,8 +40,8 @@ func _ready() -> void:
 			App.go_board()
 	)
 	root.add_child(fuse)
-	var back := GrimUI.button("Back to the road" if App.run.phase == "board" else "Into the fight", 280)
-	back.position = Vector2(250, 652)
+	var back := GrimUI.button("Back to the road" if App.run.phase == "board" else "Into the fight", 260)
+	back.position = Vector2(244, 668)
 	back.pressed.connect(func() -> void:
 		Sfx.click()
 		if App.run.phase == "prep":
@@ -60,6 +52,11 @@ func _ready() -> void:
 			App.go_map()
 	)
 	root.add_child(back)
+	var portrait := PortraitFrame.new()
+	root.add_child(portrait)
+	portrait.setup("occultist", "Mage", false)
+	portrait.position = Vector2(500, 560)
+	portrait.set_hp(App.run.hp, App.run.max_hp)
 	if OS.get_environment("ASHMARCH_CAPTURE") == "board":
 		await RenderingServer.frame_post_draw
 		_loadout.pose_for_shot()
@@ -69,31 +66,84 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _fill_summary() -> void:
-	var run := App.run
-	var lines: PackedStringArray = []
-	lines.append("Gold %d    Lv %d" % [run.gold, run.level()])
-	lines.append("Slots %d / %d    Stash %d / %d" % [run.filled_slots(), run.board_slots(), run.stash.size(), run.stash_slots()])
+func _ledger(root: Control) -> void:
+	var side := Panel.new()
+	side.position = Vector2(960, 72)
+	side.size = Vector2(300, 500)
+	side.add_theme_stylebox_override("panel", GrimUI.dark_plate())
+	root.add_child(side)
+	var heading := GrimUI.cream("What you carry", 22, GrimUI.title_font())
+	heading.position = Vector2(16, 12)
+	side.add_child(heading)
+	var y := 52.0
+	y = _stat(side, y, "gold", "%d gold" % App.run.gold)
+	y = _stat(side, y, "crown", "Level %d" % App.run.level())
 	var damage := 0.0
 	var shield := 0.0
-	lines.append("")
-	for item in run.board:
+	for item in App.run.board:
 		var card: ItemState = item
-		var dps := ItemRates.damage_per_second(card)
-		var sps := ItemRates.shield_per_second(card)
-		damage += dps
-		shield += sps
-		var cd := "passive" if card.cd_us <= 0 else "%.1fs" % (float(card.cd_us) / 1000000.0)
-		lines.append("%s  %s  x%d  %s" % [card.card_name, card.tier_name, card.size, cd])
-		if dps > 0.0 or sps > 0.0:
-			lines.append("  %.1f dmg/s   %.1f sh/s" % [dps, sps])
-	lines.append("")
-	lines.append("Board  %.1f dmg/s   %.1f sh/s" % [damage, shield])
-	if run.stash.is_empty():
-		lines.append("Stash is empty.")
+		damage += ItemRates.damage_per_second(card)
+		shield += ItemRates.shield_per_second(card)
+	y = _stat(side, y, "attack", "%.1f dmg / s" % damage)
+	y = _stat(side, y, "armor", "%.1f shield / s" % shield)
+	y += 8
+	var rule := ColorRect.new()
+	rule.color = Color(0.74, 0.54, 0.28, 0.7)
+	rule.position = Vector2(16, y)
+	rule.size = Vector2(268, 2)
+	side.add_child(rule)
+	y += 12
+	for item in App.run.board:
+		var card: ItemState = item
+		y = _item_row(side, y, card)
+	if App.run.stash.is_empty():
+		var empty := GrimUI.cream("Stash is empty.", 16)
+		empty.position = Vector2(16, y)
+		side.add_child(empty)
 	else:
-		lines.append("Stash:")
-		for item in run.stash:
-			var kept: ItemState = item
-			lines.append("  %s  %s" % [kept.card_name, kept.tier_name])
-	_summary.text = "\n".join(lines)
+		var kept := GrimUI.cream("Stash", 18, GrimUI.title_font())
+		kept.position = Vector2(16, y)
+		side.add_child(kept)
+		y += 28
+		for item in App.run.stash:
+			y = _item_row(side, y, item)
+
+
+func _stat(side: Control, y: float, icon: String, text: String) -> float:
+	var mark := TextureRect.new()
+	mark.texture = GrimUI.stat_icon(icon)
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.position = Vector2(16, y)
+	mark.size = Vector2(28, 28)
+	mark.modulate = GrimUI.CREAM
+	side.add_child(mark)
+	var line := GrimUI.cream(text, 20)
+	line.position = Vector2(52, y + 2)
+	side.add_child(line)
+	return y + 36
+
+
+func _item_row(side: Control, y: float, card: ItemState) -> float:
+	var mark := TextureRect.new()
+	mark.texture = GrimUI.skill_icon(card.icon)
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.position = Vector2(16, y)
+	mark.size = Vector2(26, 26)
+	var edge: Color = CardView.TIER_EDGE.get(card.tier, GrimUI.CREAM)
+	mark.modulate = edge
+	side.add_child(mark)
+	var cd := "passive" if card.cd_us <= 0 else "%.1fs" % (float(card.cd_us) / 1000000.0)
+	var line := GrimUI.cream("%s   %s   x%d   %s" % [card.card_name, card.tier_name, card.size, cd], 16)
+	line.position = Vector2(48, y + 2)
+	line.size = Vector2(240, 24)
+	side.add_child(line)
+	return y + 30
+
+
+func _lane() -> void:
+	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
+	add_child(lane)
+	for child in lane.get_node("Fighters").get_children():
+		child.visible = false

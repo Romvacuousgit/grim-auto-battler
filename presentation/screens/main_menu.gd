@@ -39,24 +39,23 @@ func _build() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
-	GrimUI.mount_stage(root)
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
 	panel.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-	panel.offset_right = 460
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	panel.offset_right = 480
+	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(panel)
 	var box := VBoxContainer.new()
 	box.set_anchors_preset(Control.PRESET_FULL_RECT)
 	box.offset_left = 48
-	box.offset_top = 72
+	box.offset_top = 64
 	box.offset_right = -36
-	box.offset_bottom = -36
-	box.add_theme_constant_override("separation", 16)
+	box.offset_bottom = -48
+	box.add_theme_constant_override("separation", 18)
 	panel.add_child(box)
-	var title := GrimUI.label("Ashmarch", 64, load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf"), Color(0.28, 0.12, 0.08))
+	var title := GrimUI.cream("Ashmarch", 78, load("res://assets/fonts/UnifrakturCook/UnifrakturCook-Bold.ttf"))
 	box.add_child(title)
-	box.add_child(GrimUI.label("A staff against the barrow dark.", 20, GrimUI.body_font(), Color(0.35, 0.22, 0.14)))
+	box.add_child(GrimUI.cream("A staff against the barrow dark.", 22))
 	box.add_child(HSeparator.new())
 	var begin := GrimUI.button("New Run")
 	begin.pressed.connect(func() -> void:
@@ -73,6 +72,9 @@ func _build() -> void:
 	var quit := GrimUI.button("Quit")
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	box.add_child(quit)
+	var version := GrimUI.cream("Version %s" % str(ProjectSettings.get_setting("application/config/version")), 16)
+	version.position = Vector2(28, 680)
+	root.add_child(version)
 	if OS.get_environment("ASHMARCH_CAPTURE") == "menu":
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -80,9 +82,21 @@ func _build() -> void:
 		get_tree().quit()
 
 
+var _camera: Camera3D
+
+
+func _process(_delta: float) -> void:
+	if _camera == null:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	_camera.position.x = sin(t * 0.12) * 0.45
+	_camera.position.y = 1.85 + sin(t * 0.2) * 0.06
+
+
 func _lane() -> void:
 	var lane := (load("res://assets/models/lane/lane_demo.tscn") as PackedScene).instantiate()
 	add_child(lane)
+	_camera = lane.get_node("Camera") as Camera3D
 	for child in lane.get_node("Fighters").get_children():
 		child.queue_free()
 	var mage := UnitAvatar.new()

@@ -8,12 +8,16 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.theme = GrimUI.theme()
 	layer.add_child(root)
-	GrimUI.mount_stage(root)
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.015, 0.02, 0.35)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GrimUI.full_rect(shade)
+	root.add_child(shade)
 	root.add_child(GrimUI.vignette())
 	var panel := Panel.new()
-	panel.position = Vector2(220, 80)
-	panel.size = Vector2(840, 560)
-	panel.add_theme_stylebox_override("panel", GrimUI.parchment())
+	panel.position = Vector2(160, 70)
+	panel.size = Vector2(720, 560)
+	panel.add_theme_stylebox_override("panel", GrimUI.dark_plate())
 	root.add_child(panel)
 	var run := App.run
 	match run.phase:
@@ -79,6 +83,13 @@ func _ready() -> void:
 		_:
 			_title(panel, run.phase)
 			_button(panel, "Continue", Vector2(40, 200), func() -> void: App.go_map())
+	if run.phase == "rest" or run.phase == "trainer":
+		var who := "zombie" if run.phase == "rest" else "skeleton_swordsman"
+		var named := "The sleeper" if run.phase == "rest" else "The trainer"
+		var portrait := PortraitFrame.new()
+		root.add_child(portrait)
+		portrait.setup(who, named, true)
+		portrait.position = Vector2(920, 120)
 	var cap := OS.get_environment("ASHMARCH_CAPTURE")
 	if cap == "rest" or cap == "trainer":
 		await RenderingServer.frame_post_draw
@@ -167,13 +178,13 @@ func _offers(panel: Control) -> void:
 
 
 func _title(panel: Control, text: String) -> void:
-	var label := GrimUI.label(text, 36, GrimUI.title_font(), Color(0.28, 0.12, 0.08))
+	var label := GrimUI.cream(text, 36, GrimUI.title_font())
 	label.position = Vector2(32, 24)
 	panel.add_child(label)
 
 
 func _body(panel: Control, text: String) -> void:
-	var label := GrimUI.label(text, 20, GrimUI.body_font(), Color(0.33, 0.18, 0.1))
+	var label := GrimUI.cream(text, 20)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.position = Vector2(32, 90)
 	label.size = Vector2(760, 60)
