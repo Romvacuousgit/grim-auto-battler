@@ -16,7 +16,7 @@ func test_level_curve_opens_board_slots() -> void:
 	var run := RunState.new_run(1)
 	assert_eq(run.level(), 1)
 	assert_eq(run.board_slots(), 5)
-	assert_eq(run.stash_slots(), 4)
+	assert_eq(run.stash_slots(), 10)
 	run.xp = 30
 	assert_eq(run.level(), 2)
 	assert_eq(run.board_slots(), 6)
@@ -26,7 +26,7 @@ func test_level_curve_opens_board_slots() -> void:
 	run.xp = 330
 	assert_eq(run.level(), 7)
 	assert_eq(run.board_slots(), 10)
-	assert_eq(run.stash_slots(), 7)
+	assert_eq(run.stash_slots(), 10)
 
 
 func test_map_rules_hold_for_many_seeds() -> void:

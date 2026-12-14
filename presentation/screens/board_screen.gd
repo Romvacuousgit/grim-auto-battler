@@ -28,8 +28,19 @@ func _ready() -> void:
 	root.add_child(_status)
 	_loadout = Loadout.new()
 	_loadout.position = Vector2(20, 72)
+	if App.run.phase == "upgrade":
+		_loadout.upgrade_mode = "tier"
+		ItemTip.upgrade_preview = true
+		_status.text = "The Whetstone. Click an item to raise its tier."
 	_loadout.build(_status, 176.0, 900.0)
 	root.add_child(_loadout)
+	var pit := DiscardPit.new()
+	pit.position = Vector2(960, 590)
+	root.add_child(pit)
+	_loadout.discard_bin = pit
+	var skills := GrimUI.skill_bar()
+	skills.position = Vector2(760, 640)
+	root.add_child(skills)
 	_ledger(root)
 	var fuse := GrimUI.button("Fuse a pair", 200)
 	fuse.position = Vector2(28, 668)
@@ -40,13 +51,17 @@ func _ready() -> void:
 			App.go_board()
 	)
 	root.add_child(fuse)
-	var back := GrimUI.button("Back to the road" if App.run.phase == "board" else "Into the fight", 260)
+	var leaving := App.run.phase == "board" or App.run.phase == "upgrade"
+	var back := GrimUI.button("Back to the road" if leaving else "Into the fight", 260)
 	back.position = Vector2(244, 668)
 	back.pressed.connect(func() -> void:
 		Sfx.click()
 		if App.run.phase == "prep":
 			App.run.confirm_prep()
 			App.go_battle()
+		elif App.run.phase == "upgrade":
+			App.run.phase = "map"
+			App.go_map()
 		else:
 			App.run.close_board()
 			App.go_map()
@@ -57,12 +72,18 @@ func _ready() -> void:
 	portrait.setup("occultist", "Mage", false)
 	portrait.position = Vector2(500, 560)
 	portrait.set_hp(App.run.hp, App.run.max_hp)
-	if OS.get_environment("ASHMARCH_CAPTURE") == "board":
+	var shot := OS.get_environment("ASHMARCH_CAPTURE")
+	if shot == "board" or shot == "stash" or shot == "upgrade":
 		await RenderingServer.frame_post_draw
-		_loadout.pose_for_shot()
+		if shot == "stash":
+			_loadout.pose_stash()
+		elif shot == "upgrade":
+			_loadout.show_upgrade_tip()
+		elif shot == "board":
+			_loadout.pose_for_shot()
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
-		GrimUI.save_shot(self, "board.png")
+		GrimUI.save_shot(self, "stash.png" if shot == "stash" else ("upgrade.png" if shot == "upgrade" else "board.png"))
 		get_tree().quit()
 
 
@@ -140,6 +161,19 @@ func _item_row(side: Control, y: float, card: ItemState) -> float:
 	line.size = Vector2(240, 24)
 	side.add_child(line)
 	return y + 30
+
+
+class DiscardPit extends Control:
+	func _ready() -> void:
+		custom_minimum_size = Vector2(200, 72)
+		size = custom_minimum_size
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _draw() -> void:
+		var rect := Rect2(Vector2.ZERO, size)
+		draw_rect(rect, Color(0.12, 0.05, 0.03, 0.94))
+		draw_rect(rect, Color(0.72, 0.28, 0.16), false, 3.0)
+		draw_string(GrimUI.title_font(), Vector2(0, 44), "Discard", HORIZONTAL_ALIGNMENT_CENTER, size.x, 22, GrimUI.CREAM)
 
 
 func _lane() -> void:

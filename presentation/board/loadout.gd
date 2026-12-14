@@ -7,6 +7,10 @@ const STASH_H := 112.0
 
 var sell_enabled := false
 var sell_bin: Control
+var discard_bin: Control
+var upgrade_mode := ""
+var _grab := Vector2.ZERO
+var _stash_mark: ColorRect
 var _origin := Vector2(18, 52)
 var _stash_y := 240.0
 var _slot_w := 74.0
@@ -55,6 +59,24 @@ func build(host_status: Label = null, card_h: float = 168.0, board_w: float = 90
 	queue_redraw()
 
 
+func show_upgrade_tip() -> void:
+	if _cards.is_empty():
+		return
+	ItemTip.upgrade_preview = true
+	ItemTip.show_item(_cards[0].item, _cards[0].get_global_rect())
+
+
+func pose_stash() -> void:
+	if _cards.is_empty():
+		return
+	var card := _cards[0]
+	_begin(card)
+	_preview_stash(true)
+	if _stash_mark != null:
+		_ghost.global_position = _stash_mark.global_position + Vector2(6, 6)
+	_ghost.z_index = 30
+
+
 func pose_for_shot() -> void:
 	if _cards.is_empty():
 		return
@@ -73,6 +95,8 @@ func _add_card(item: ItemState, at: Vector2, tall: float) -> void:
 	var card := CardView.new()
 	card.setup(item, "hero", _slot_w, tall, _gap)
 	card.position = at
+	if upgrade_mode != "" and item.tier >= 3:
+		card.modulate = Color(0.42, 0.42, 0.44, 0.85)
 	card.gui_input.connect(_on_card_input.bind(card))
 	add_child(card)
 	_cards.append(card)
@@ -145,8 +169,15 @@ func _slot_at(local: Vector2) -> int:
 
 
 func _on_card_input(event: InputEvent, card: CardView) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+		_confirm_discard(card)
+		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
+			if upgrade_mode != "" and card.item.tier >= 3:
+				if _status != null:
+					_status.text = "Diamond cannot be raised."
+				return
 			_press = event.global_position
 			_begin(card)
 		else:
@@ -157,14 +188,15 @@ func _begin(card: CardView) -> void:
 	_dragging = true
 	_drag_uid = card.item.uid
 	_selected = card.item.uid
+	_grab = get_global_mouse_position() - card.global_position
 	ItemTip.hide_item()
 	_ghost = CardView.new()
 	_ghost.setup(card.item, "hero", _slot_w, _slot_h, _gap)
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ghost.modulate = Color(1, 1, 1, 0.86)
-	_ghost.z_index = 20
+	_ghost.modulate = Color(1, 1, 1, 0.9)
+	_ghost.z_index = 40
 	add_child(_ghost)
-	_ghost.global_position = card.global_position
+	_ghost.global_position = get_global_mouse_position() - _grab
 
 
 func _process(_delta: float) -> void:
@@ -175,10 +207,12 @@ func _process(_delta: float) -> void:
 		return
 	var mouse := get_global_mouse_position()
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_ghost.global_position = mouse - _ghost.size * 0.35
+		_ghost.global_position = mouse - _grab
 		var local := get_local_mouse_position()
-		_hover_slot = _slot_at(local)
+		var over_stash := local.y >= _stash_y - 10.0 and local.y <= _stash_y + STASH_H + 16.0
+		_hover_slot = -1 if over_stash else _slot_at(local)
 		_hover_ok = _hover_slot >= 0 and App.run.can_place(_drag_uid, _hover_slot) == ""
+		_preview_stash(over_stash)
 		_paint_fit()
 		queue_redraw()
 
@@ -201,13 +235,18 @@ func _finish(at: Vector2) -> void:
 		_ghost.queue_free()
 		_ghost = null
 	if not moved:
-		_selected = uid
-		if _status != null:
-			_status.text = "Selected. Click a socket, or drag."
+		if upgrade_mode != "":
+			_try_upgrade(uid)
+		else:
+			_selected = uid
+			if _status != null:
+				_status.text = "Selected. Click a socket, or drag."
 		queue_redraw()
 		return
 	var err := ""
-	if sell_enabled and sell_bin != null and sell_bin.get_global_rect().has_point(at):
+	if discard_bin != null and discard_bin.get_global_rect().has_point(at):
+		err = App.run.discard(uid)
+	elif sell_enabled and sell_bin != null and sell_bin.get_global_rect().has_point(at):
 		err = App.run.sell(uid)
 	elif local.y >= _stash_y - 8.0 and local.y <= _stash_y + STASH_H + 8.0:
 		err = App.run.to_stash(uid)
@@ -244,10 +283,15 @@ func _rebuild() -> void:
 	var status := _status
 	var selling := sell_enabled
 	var bin := sell_bin
+	var pit := discard_bin
+	var mode := upgrade_mode
 	var tall := _card_h
 	var wide := _board_w
 	sell_enabled = selling
 	sell_bin = bin
+	discard_bin = pit
+	upgrade_mode = mode
+	ItemTip.upgrade_preview = mode != ""
 	build(status, tall, wide)
 
 
@@ -300,6 +344,72 @@ func _paint_fit() -> void:
 func _footprint() -> int:
 	var item := App.run._find(_drag_uid)
 	return item.size if item != null else 1
+
+
+func _preview_stash(over: bool) -> void:
+	if _stash_mark != null:
+		_stash_mark.queue_free()
+		_stash_mark = null
+	var x := _origin.x
+	for item in App.run.stash:
+		var card: ItemState = item
+		if card.uid == _drag_uid:
+			continue
+		var view := _card_for(card.uid)
+		if view != null:
+			var target := Vector2(x, _stash_y)
+			view.position = view.position.lerp(target, 0.4)
+		x += float(card.size) * _slot_w + _gap
+	if not over:
+		return
+	var err := App.run.can_stash(_drag_uid)
+	_stash_mark = ColorRect.new()
+	_stash_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stash_mark.position = Vector2(x, _stash_y)
+	var piece := App.run._find(_drag_uid)
+	var span := piece.size if piece != null else 1
+	_stash_mark.size = Vector2(float(span) * _slot_w, STASH_H)
+	_stash_mark.color = Color(0.25, 0.72, 0.32, 0.45) if err == "" else Color(0.75, 0.18, 0.14, 0.5)
+	add_child(_stash_mark)
+	if err != "" and _status != null:
+		_status.text = err
+
+
+func _card_for(uid: int) -> CardView:
+	for card in _cards:
+		if card.item != null and card.item.uid == uid:
+			return card
+	return null
+
+
+func _try_upgrade(uid: int) -> void:
+	var item := App.run._find(uid)
+	if item == null or item.tier >= 3:
+		if _status != null:
+			_status.text = "Diamond cannot be raised."
+		return
+	var err := ""
+	if upgrade_mode == "fuse":
+		err = App.run.fuse_one(uid)
+	else:
+		err = App.run.hone(uid)
+	if _status != null:
+		_status.text = "Raised." if err == "" else err
+	if err == "" and App.run.phase != "board" and App.run.phase != "upgrade":
+		App.follow_phase()
+		return
+	_rebuild()
+
+
+func _confirm_discard(card: CardView) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.dialog_text = "Discard %s? It is gone, and pays nothing." % card.item.card_name
+	dialog.confirmed.connect(func() -> void:
+		App.run.discard(card.item.uid)
+		_rebuild()
+	)
+	add_child(dialog)
+	dialog.popup_centered()
 
 
 func _wood(rect: Rect2) -> void:

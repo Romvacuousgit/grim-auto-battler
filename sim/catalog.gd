@@ -6,6 +6,7 @@ static var items: Dictionary = {}
 static var enemy_items: Dictionary = {}
 static var enemies: Dictionary = {}
 static var rules: Dictionary = {}
+static var skills: Dictionary = {}
 static var ready: bool = false
 
 
@@ -21,7 +22,106 @@ static func ensure() -> void:
 	for row in foe_doc["enemies"]:
 		enemies[str(row["id"])] = row
 	rules = _read("res://data/rules.json")
+	var skill_doc: Dictionary = _read("res://data/skills.json")
+	for row in skill_doc["skills"]:
+		skills[str(row["id"])] = row
 	ready = true
+
+
+static func skill_ids() -> Array:
+	ensure()
+	var ids: Array = skills.keys()
+	ids.sort()
+	return ids
+
+
+static func skill_row(skill_id: String) -> Dictionary:
+	ensure()
+	return skills.get(skill_id, {})
+
+
+static func apply_skills(body: Fighter, ids: Array) -> void:
+	for skill_id in ids:
+		var row := skill_row(str(skill_id))
+		for effect in row.get("effects", []):
+			_apply_skill_effect(body, effect)
+
+
+static func skill_max_hp(ids: Array) -> int:
+	var total := 0
+	for skill_id in ids:
+		for effect in skill_row(str(skill_id)).get("effects", []):
+			if str(effect.get("op", "")) == "max_hp":
+				total += int(effect["n"])
+	return total
+
+
+static func _apply_skill_effect(body: Fighter, effect: Dictionary) -> void:
+	var op := str(effect.get("op", ""))
+	var n := int(effect.get("n", 0))
+	match op:
+		"damage_add", "burn_add", "shield_add":
+			var which := op.trim_suffix("_add")
+			for item in body.items:
+				var card: ItemState = item
+				for parsed in card.effects:
+					if str(parsed["op"]) == which:
+						parsed["n"] = int(parsed["n"]) + n
+		"cooldown_cut_ms":
+			for item in body.items:
+				var card: ItemState = item
+				if card.cd_us > 0:
+					card.cd_us = maxi(1000000, card.cd_us - n * 1000)
+		"leftmost_burn":
+			_add_edge_effect(body, true, {"op": "burn", "n": n, "ms": 0})
+		"leftmost_slow":
+			_add_edge_effect(body, true, {"op": "slow", "n": n, "ms": int(effect.get("ms", 2000))})
+		"rightmost_freeze":
+			_add_edge_effect(body, false, {"op": "freeze", "n": n, "ms": int(effect.get("ms", 2000))})
+		"rightmost_shield":
+			_add_edge_effect(body, false, {"op": "shield", "n": n, "ms": 0})
+		"adjacent_damage":
+			_adjacent_damage(body, n)
+		"start_burn", "start_shield":
+			body.extra_passives.append({"op": op, "n": n, "ms": 0})
+		"start_haste_s":
+			body.extra_passives.append({"op": "start_haste_all", "n": n, "ms": 0})
+		_:
+			pass
+
+
+static func _edge_item(body: Fighter, left: bool) -> ItemState:
+	var chosen: ItemState = null
+	for item in body.items:
+		var card: ItemState = item
+		if chosen == null:
+			chosen = card
+		elif left and card.slot < chosen.slot:
+			chosen = card
+		elif not left and card.slot > chosen.slot:
+			chosen = card
+	return chosen
+
+
+static func _add_edge_effect(body: Fighter, left: bool, effect: Dictionary) -> void:
+	var card := _edge_item(body, left)
+	if card != null:
+		card.effects.append(effect)
+
+
+static func _adjacent_damage(body: Fighter, n: int) -> void:
+	var left := _edge_item(body, true)
+	if left == null:
+		return
+	var end := left.slot + left.size
+	for item in body.items:
+		var card: ItemState = item
+		if card.uid == left.uid:
+			continue
+		if card.slot + card.size == left.slot or card.slot == end:
+			for parsed in card.effects:
+				if str(parsed["op"]) == "damage":
+					parsed["n"] = int(parsed["n"]) + n
 
 
 static func offer_count() -> int:

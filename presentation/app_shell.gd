@@ -77,11 +77,11 @@ func follow_phase() -> void:
 			go_starter()
 		"opening", "fight", "pvp_fight":
 			go_battle()
-		"prep", "board":
+		"prep", "board", "upgrade":
 			go_board()
 		"shop":
 			go_shop()
-		"reward", "rest", "trainer", "special", "mystery", "victory", "defeat":
+		"reward", "rest", "trainer", "skill_pick", "special", "mystery", "victory", "defeat":
 			go_wayside()
 		_:
 			go_map()

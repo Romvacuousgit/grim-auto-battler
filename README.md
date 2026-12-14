@@ -13,6 +13,8 @@ New Run → Mage → pick 1 of 3 starter items → the Threshold Rat → the map
 - **Esc** pauses a fight (resume, restart, abandon).
 - **F9** is the debug menu (restart, speed, instant win, new seed).
 - There is no walking. The hero stands. Enemies come to the lane.
+- Life refills after every fight. Rest sites and elites offer a skill, a permanent passive that takes no slot. Shops sell skills on a shelf that a reroll does not touch.
+- The board grows from 5 to 10 slots. The stash is always 10, packed to the left. The Whetstone raises one item you click. Discarding pays nothing.
 
 ## Test
 

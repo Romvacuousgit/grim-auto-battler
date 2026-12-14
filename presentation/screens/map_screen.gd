@@ -1,6 +1,9 @@
 extends Node
 
 const ROW_GAP := 112.0
+var _preview: Panel
+var _preview_text: Label
+var _preview_face: TextureRect
 const LEFT := 200.0
 const RIGHT_PAD := 48.0
 const BOTTOM := 90.0
@@ -76,11 +79,25 @@ func _ready() -> void:
 		marker.position = _origin(int(node["col"]), row)
 		marker.reachable = open_ids.has(id)
 		marker.is_current = str(id) == App.run.node_id or (App.run.node_id == "" and marker.reachable)
-		marker.disabled = not marker.reachable
+		marker.disabled = false
+		if not marker.reachable:
+			marker.modulate = Color(0.55, 0.5, 0.48)
 		if row > here + 1:
 			marker.modulate = Color(0.55, 0.55, 0.58, 0.72)
+		if node.has("fight_name"):
+			var caption := GrimUI.cream(str(node["fight_name"]), 12, GrimUI.title_font())
+			caption.position = Vector2(-20, marker.size.y - 2)
+			caption.size = Vector2(marker.size.x + 40, 18)
+			caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			marker.add_child(caption)
+			var shown: Dictionary = node
+			marker.mouse_entered.connect(func() -> void: _show_enemy(shown, marker))
+			marker.mouse_exited.connect(func() -> void: _hide_enemy())
 		var target := str(id)
+		var allowed := marker.reachable
 		marker.pressed.connect(func() -> void:
+			if not allowed:
+				return
 			Sfx.click()
 			var err := App.run.enter(target)
 			if err == "":
@@ -102,11 +119,34 @@ func _ready() -> void:
 		App.go_board()
 	)
 	root.add_child(arrange)
+	_preview = Panel.new()
+	_preview.visible = false
+	_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview.z_index = 30
+	_preview.size = Vector2(280, 200)
+	_preview.add_theme_stylebox_override("panel", GrimUI.dark_plate())
+	root.add_child(_preview)
+	_preview_text = GrimUI.cream("", 16)
+	_preview_text.position = Vector2(88, 12)
+	_preview_text.size = Vector2(180, 176)
+	_preview_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview.add_child(_preview_text)
+	_preview_face = TextureRect.new()
+	_preview_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_preview_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_preview_face.position = Vector2(12, 16)
+	_preview_face.size = Vector2(68, 68)
+	_preview.add_child(_preview_face)
 	await get_tree().process_frame
 	var focus := _focus_scroll()
 	var cap := OS.get_environment("ASHMARCH_CAPTURE")
 	if cap == "map" or cap == "act2":
 		_scroll.scroll_vertical = focus
+		for id in _nodes.keys():
+			var node: Dictionary = _nodes[id]
+			if node.has("fight_name") and int(node["row"]) <= here + 1:
+				_show_enemy(node, null)
+				break
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
 		GrimUI.save_shot(self, "act2.png" if cap == "act2" else "map.png")
@@ -114,6 +154,34 @@ func _ready() -> void:
 	else:
 		var pan := create_tween()
 		pan.tween_property(_scroll, "scroll_vertical", focus, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+
+func _show_enemy(node: Dictionary, marker: Control) -> void:
+	if _preview == null:
+		return
+	var lines := "%s\n%d life" % [str(node.get("fight_name", "")), int(node.get("fight_hp", 0))]
+	for row in node.get("preview_items", []):
+		lines += "\n%s  %s" % [str(row["name"]), str(row["tier"])]
+	_preview_text.text = lines
+	var portrait := str(node.get("portrait", ""))
+	if portrait == "" and str(node.get("enemy_id", "")) != "":
+		portrait = UnitAvatar.key_for_enemy(str(node["enemy_id"]))
+	var path := "res://assets/ui/portraits/%s.png" % portrait
+	if ResourceLoader.exists(path):
+		_preview_face.texture = load(path)
+	_preview.visible = true
+	if marker != null:
+		var at := marker.global_position + Vector2(marker.size.x + 8, 0)
+		if at.x + _preview.size.x > 1260:
+			at.x = marker.global_position.x - _preview.size.x - 8
+		_preview.global_position = at
+	else:
+		_preview.position = Vector2(420, 120)
+
+
+func _hide_enemy() -> void:
+	if _preview != null and OS.get_environment("ASHMARCH_CAPTURE") == "":
+		_preview.visible = false
 
 
 func _focus_scroll() -> int:
@@ -290,7 +358,7 @@ class RoadLegend extends Control:
 		["elite", "Elite"],
 		["shop", "Shop"],
 		["rest", "Rest"],
-		["trainer", "Trainer"],
+		["trainer", "Whetstone"],
 		["mystery", "Mystery"],
 		["boss", "Boss"],
 	]

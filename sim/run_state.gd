@@ -22,6 +22,10 @@ var shop_reroll: int = 8
 var pending_enemy: String = ""
 var last_gold_gain: int = 0
 var pending_act_clear: bool = false
+var skills: Array = []
+var skill_offers: Array = []
+var skill_next: String = "map"
+var shop_skills: Array = []
 var return_phase: String = "map"
 var mystery_bias: Dictionary = {}
 var rng: RngStream
@@ -78,13 +82,37 @@ func choose_starter(item_id: String) -> String:
 func begin_fight() -> Dictionary:
 	_recompute_max_hp()
 	var hero := _hero_fighter()
-	var enemy: Fighter = _echo_fighter() if is_echo_fight() else Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000, rng, _node_row(), act)
+	var enemy := _enemy_from_node()
+	if enemy == null:
+		enemy = Catalog.make_enemy(pending_enemy if pending_enemy != "" else str(Catalog.rules["opening_enemy"]), 1000, null, _node_row(), act)
 	var fight_seed := _mix(seed, pending_enemy + str(node_id) + str(act))
 	return CombatSim.start(fight_seed, hero, enemy)
 
 
 func is_echo_fight() -> bool:
-	return _current_kind() == "boss"
+	if _current_kind() != "boss" or node_id == "":
+		return false
+	return bool(map["nodes"][node_id].get("spectral", false))
+
+
+func _enemy_from_node() -> Fighter:
+	if node_id == "" or not map.get("nodes", {}).has(node_id):
+		return null
+	var node: Dictionary = map["nodes"][node_id]
+	if not node.has("pieces"):
+		return null
+	var body := Fighter.new()
+	body.id = "enemy"
+	body.fighter_name = str(node.get("fight_name", "Enemy"))
+	body.side = "enemy"
+	body.max_hp = int(node.get("fight_hp", 1))
+	body.hp = body.max_hp
+	body.archetype = "wraith" if bool(node.get("spectral", false)) else "skeleton"
+	var uid := 1000
+	for piece in node["pieces"]:
+		uid += 1
+		body.items.append(Catalog.make_item(str(piece["item"]), str(piece["tier"]), int(piece["slot"]), uid))
+	return body
 
 
 func has_echo() -> bool:
@@ -112,10 +140,17 @@ func note_victory() -> void:
 		_add_xp(int(Catalog.rules["xp"]["hard"]))
 	gold += _win_gold_bonus()
 	last_gold_gain = gold - before
+	_recompute_max_hp()
+	hp = max_hp
 	picks_left = 1
 	offers = _reward_offers(1)
 	offer_note = "One thing from the road. Drag it home, or leave it."
-	phase = "reward"
+	if kind == "elite":
+		skill_offers = _roll_skill_ids(int(Catalog.rules["shop"]["skill_count"]))
+		skill_next = "reward"
+		phase = "skill_pick"
+	else:
+		phase = "reward"
 
 
 func note_defeat() -> void:
@@ -232,11 +267,15 @@ func enter(id: String) -> String:
 			phase = "prep"
 		"shop":
 			_roll_shop()
+			if shop_skills.is_empty():
+				shop_skills = _roll_skill_shelf()
 			phase = "shop"
 		"rest":
-			phase = "rest"
+			skill_offers = _roll_skill_ids(int(Catalog.rules["shop"]["skill_count"]))
+			skill_next = "map"
+			phase = "skill_pick"
 		"trainer":
-			phase = "trainer"
+			phase = "upgrade"
 		"special":
 			phase = "special"
 		"mystery":
@@ -308,15 +347,44 @@ func sell(uid: int) -> String:
 
 
 func to_stash(uid: int) -> String:
-	if stash.size() >= stash_slots() and _find_board(uid) != null:
-		return "The stash is full."
+	var err := can_stash(uid)
+	if err != "":
+		return err
 	var item := _find(uid)
-	if item == null:
-		return "No such item."
 	_detach(uid)
 	item.slot = -1
 	stash.append(item)
 	_recompute_max_hp()
+	return ""
+
+
+func fuse_one(uid: int) -> String:
+	var item := _find(uid)
+	if item == null:
+		return "No such item."
+	if item.tier >= 3:
+		return "It is already diamond."
+	var partner: ItemState = null
+	for other in board:
+		var card: ItemState = other
+		if card.uid != uid and card.card_id == item.card_id and card.tier == item.tier:
+			partner = card
+	if partner == null:
+		for other in stash:
+			var card: ItemState = other
+			if card.uid != uid and card.card_id == item.card_id and card.tier == item.tier:
+				partner = card
+	if partner == null:
+		return "No matching pair."
+	var slot := item.slot if item.slot >= 0 else partner.slot
+	var id := item.card_id
+	var tier := Catalog.tier_name(item.tier + 1)
+	_detach(item.uid)
+	_detach(partner.uid)
+	var fused := Catalog.make_item(id, tier, -1, _next_uid())
+	stash.append(fused)
+	if slot >= 0:
+		place(fused.uid, slot)
 	return ""
 
 
@@ -402,7 +470,75 @@ func reroll_shop() -> String:
 
 
 func leave_node() -> void:
+	shop_skills = []
 	phase = "map"
+
+
+func learn_skill(skill_id: String) -> String:
+	if not skill_offers.has(skill_id):
+		return "That skill was not offered."
+	if skills.has(skill_id):
+		return "Already known."
+	skills.append(skill_id)
+	skill_offers = []
+	if skill_next == "reward" and offers.size() > 0:
+		phase = "reward"
+	else:
+		offers = []
+		picks_left = 0
+		phase = "map"
+	_recompute_max_hp()
+	hp = max_hp
+	return ""
+
+
+func buy_skill(index: int) -> String:
+	if index < 0 or index >= shop_skills.size():
+		return "Empty shelf."
+	var row: Dictionary = shop_skills[index]
+	if gold < int(row["price"]):
+		return "Not enough gold"
+	if skills.has(str(row["id"])):
+		return "Already known."
+	gold -= int(row["price"])
+	skills.append(str(row["id"]))
+	shop_skills.remove_at(index)
+	_recompute_max_hp()
+	hp = max_hp
+	return ""
+
+
+func discard(uid: int) -> String:
+	var item := _find(uid)
+	if item == null:
+		return "No such item."
+	_detach(uid)
+	_recompute_max_hp()
+	return ""
+
+
+func stash_used(ignore_uid: int = -1) -> int:
+	var used := 0
+	for item in stash:
+		var card: ItemState = item
+		if card.uid == ignore_uid:
+			continue
+		used += card.size
+	return used
+
+
+func can_stash(uid: int) -> String:
+	var item := _find(uid)
+	if item == null:
+		return "No such item."
+	var already := false
+	for kept in stash:
+		if (kept as ItemState).uid == uid:
+			already = true
+	var extra := 0 if already else item.size
+	if stash_used(uid if already else -1) + extra > stash_slots():
+		return "Stash full"
+	return ""
 
 
 func special_tithe(xp_choice: bool) -> void:
@@ -470,7 +606,7 @@ func player_snapshot() -> Dictionary:
 	return {
 		"version": 1, "player_tag": "local", "class": "mage", "act": act,
 		"hero_level": level(), "slots": board_slots(), "hp": hp, "max_hp": max_hp,
-		"board": rows, "stash": packed, "sim_version": "1",
+		"board": rows, "stash": packed, "skills": skills.duplicate(), "sim_version": "1",
 	}
 
 
@@ -558,6 +694,7 @@ func _hero_fighter() -> Fighter:
 	body.archetype = "occultist"
 	for item in board:
 		body.items.append((item as ItemState).duplicate_state())
+	Catalog.apply_skills(body, skills)
 	return body
 
 
@@ -645,6 +782,36 @@ func _roll_shop() -> void:
 		if index == discount:
 			price = maxi(1, price / 2)
 		shop.append({"item_id": str(rows[index]), "tier": tier, "price": price, "name": item.card_name, "rule": item.rule, "icon": item.icon, "size": item.size})
+
+
+func _roll_skill_ids(count: int) -> Array:
+	var pool: Array = []
+	for skill_id in Catalog.skill_ids():
+		if not skills.has(skill_id):
+			pool.append(skill_id)
+	var picked: Array = []
+	var guard := 0
+	while picked.size() < count and picked.size() < pool.size() and guard < 40:
+		guard += 1
+		var id: String = pool[rng.next_index(pool.size())]
+		if not picked.has(id):
+			picked.append(id)
+	return picked
+
+
+func _roll_skill_shelf() -> Array:
+	var shelf: Array = []
+	for skill_id in _roll_skill_ids(int(Catalog.rules["shop"]["skill_count"])):
+		var row := Catalog.skill_row(str(skill_id))
+		shelf.append({
+			"id": str(skill_id),
+			"price": int(row.get("price", 20)),
+			"name": str(row.get("name", skill_id)),
+			"text": str(row.get("text", "")),
+			"rarity": str(row.get("rarity", "common")),
+			"icon": str(row.get("icon", "bolt")),
+		})
+	return shelf
 
 
 func _roll_mystery() -> void:
@@ -753,7 +920,7 @@ func _recompute_max_hp() -> void:
 			if str(passive["op"]) == "max_hp":
 				bonus += int(passive["n"])
 	var base := int(Catalog.rules["hero_hp"])
-	max_hp = base + bonus
+	max_hp = base + bonus + Catalog.skill_max_hp(skills)
 	hp = mini(hp, max_hp)
 
 
