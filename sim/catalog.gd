@@ -69,6 +69,25 @@ static func tier_multiplier(tier: int) -> float:
 	return float(table[clampi(tier, 0, table.size() - 1)])
 
 
+static func pretty_name(enemy_id: String) -> String:
+	var parts := enemy_id.split(" ", false)
+	if parts.size() >= 2 and _is_road_code(str(parts[0])):
+		return " ".join(parts.slice(1))
+	return enemy_id
+
+
+static func _is_road_code(token: String) -> bool:
+	if token.is_empty() or token.length() > 3:
+		return false
+	for index in token.length():
+		var ch := token.unicode_at(index)
+		var digit := ch >= 48 and ch <= 57
+		var upper := ch >= 65 and ch <= 90
+		if not digit and not upper:
+			return false
+	return true
+
+
 static func higher_tier(a: String, b: String) -> String:
 	return tier_name(maxi(tier_index(a), tier_index(b)))
 
@@ -130,7 +149,7 @@ static func make_enemy(enemy_id: String, uid_start: int, rng: RngStream = null, 
 	var row: Dictionary = enemies[enemy_id]
 	var body := Fighter.new()
 	body.id = "enemy"
-	body.fighter_name = enemy_id
+	body.fighter_name = pretty_name(enemy_id)
 	body.side = "enemy"
 	body.max_hp = int(row["hp"])
 	body.hp = body.max_hp

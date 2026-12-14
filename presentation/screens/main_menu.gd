@@ -133,6 +133,18 @@ func _boot_fight(kind: String) -> void:
 		{"item_id": "kindling", "tier": "bronze"},
 	]
 	App.run.choose_starter("ember_bolt")
+	if kind == "combat":
+		App.run.board.clear()
+		var showcase := [
+			["ember_bolt", "bronze", 0],
+			["rime_shard", "silver", 1],
+			["kindling", "gold", 2],
+			["seeker", "diamond", 3],
+		]
+		var uid := 1
+		for spec in showcase:
+			App.run.board.append(Catalog.make_item(str(spec[0]), str(spec[1]), int(spec[2]), uid))
+			uid += 1
 	if kind == "boss":
 		App.run.phase = "fight"
 		App.run.pending_enemy = str(Catalog.rules["boss_enemy"])

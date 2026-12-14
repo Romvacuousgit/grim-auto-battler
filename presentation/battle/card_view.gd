@@ -1,80 +1,67 @@
 class_name CardView
 extends Control
-## Item card: tier-coloured ground, icon, a small number, cooldown sweep.
-## Hover opens the shared tooltip. No title text on the face.
+## Item card: tier-coloured ground, a large icon, one number, cooldown sweep.
 
 const SLOT_W := 78.0
 const SLOT_H := 108.0
 const GAP := 8.0
 
 const TIER_EDGE := {
-	0: Color(0.62, 0.38, 0.18),
-	1: Color(0.78, 0.82, 0.86),
-	2: Color(0.92, 0.72, 0.28),
-	3: Color(0.78, 0.95, 1.0),
+	0: Color(0.72, 0.42, 0.18),
+	1: Color(0.82, 0.86, 0.92),
+	2: Color(0.95, 0.74, 0.28),
+	3: Color(0.78, 0.96, 1.0),
 }
 const TIER_FILL := {
-	0: Color(0.22, 0.12, 0.07, 0.94),
-	1: Color(0.16, 0.17, 0.2, 0.94),
-	2: Color(0.24, 0.16, 0.05, 0.94),
-	3: Color(0.08, 0.14, 0.18, 0.94),
+	0: Color(0.20, 0.10, 0.06, 0.96),
+	1: Color(0.14, 0.16, 0.2, 0.96),
+	2: Color(0.22, 0.14, 0.04, 0.96),
+	3: Color(0.07, 0.13, 0.18, 0.96),
 }
 
 var skill_id: String = ""
 var item: ItemState
 var _veil: ColorRect
 var _sweep: ShaderMaterial
-var _glow: ColorRect
 var _tier: int = 0
+var _edge: Color = TIER_EDGE[0]
 
 
-func setup(skill: ItemState, _side: String = "") -> void:
+func setup(skill: ItemState, _side: String = "", slot_w: float = -1.0, slot_h: float = -1.0, gap: float = -1.0) -> void:
 	item = skill
 	skill_id = skill.card_id
 	_tier = skill.tier
-	var width := skill.size * SLOT_W + float(skill.size - 1) * GAP
-	custom_minimum_size = Vector2(width, SLOT_H)
+	_edge = TIER_EDGE.get(skill.tier, TIER_EDGE[0])
+	var used_w := SLOT_W if slot_w < 0.0 else slot_w
+	var used_h := SLOT_H if slot_h < 0.0 else slot_h
+	var used_gap := GAP if gap < 0.0 else gap
+	var width := skill.size * used_w + float(skill.size - 1) * used_gap
+	custom_minimum_size = Vector2(width, used_h)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var edge: Color = TIER_EDGE.get(skill.tier, TIER_EDGE[0])
-	var fill: Color = TIER_FILL.get(skill.tier, TIER_FILL[0])
-
-	_glow = ColorRect.new()
-	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_glow.color = Color(edge.r, edge.g, edge.b, 0.35)
-	_glow.position = Vector2(-3, -3)
-	_glow.size = size + Vector2(6, 6)
-	add_child(_glow)
-
-	var frame := Panel.new()
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	GrimUI.full_rect(frame)
-	frame.add_theme_stylebox_override("panel", GrimUI.panel_style(fill, edge, 2))
-	add_child(frame)
-
+	var big := used_h >= 160.0
 	var icon := TextureRect.new()
 	icon.texture = GrimUI.skill_icon(skill.icon)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.modulate = edge.lightened(0.35)
+	icon.modulate = _edge.lightened(0.42)
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.set_anchors_preset(Control.PRESET_FULL_RECT)
-	icon.offset_left = 14
-	icon.offset_right = -14
-	icon.offset_top = 10
-	icon.offset_bottom = -28
+	var pad := 22.0 if big else 12.0
+	icon.offset_left = pad
+	icon.offset_right = -pad
+	icon.offset_top = pad
+	icon.offset_bottom = -(46.0 if big else 28.0)
 	add_child(icon)
-
 	if skill.badge != "":
-		var number := GrimUI.label(skill.badge, 16, GrimUI.title_font(), edge.lightened(0.2))
+		var number := GrimUI.label(skill.badge, 28 if big else 16, GrimUI.title_font(), _edge.lightened(0.25))
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		number.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		number.offset_top = -26
-		number.offset_bottom = -4
-		number.offset_right = -8
+		number.offset_top = -42 if big else -24
+		number.offset_bottom = -8
+		number.offset_right = -12
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(number)
-
 	_veil = ColorRect.new()
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_veil.color = Color(1, 1, 1, 1)
@@ -88,13 +75,27 @@ func setup(skill: ItemState, _side: String = "") -> void:
 	set_progress(1.0)
 	mouse_entered.connect(_on_enter)
 	mouse_exited.connect(_on_exit)
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
-	if _tier != 3 or _glow == null:
-		return
-	var pulse := 0.25 + 0.25 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 280.0))
-	_glow.color.a = pulse
+	if _tier == 3:
+		queue_redraw()
+
+
+func _draw() -> void:
+	var fill: Color = TIER_FILL.get(_tier, TIER_FILL[0])
+	var edge := _edge
+	var glow := 0.34
+	if _tier == 3:
+		var shimmer := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 240.0)
+		edge = edge.lerp(Color(0.95, 1.0, 1.0), 0.45 * shimmer)
+		glow = 0.28 + 0.35 * shimmer
+	draw_rect(Rect2(Vector2(-7, -7), size + Vector2(14, 14)), Color(edge.r, edge.g, edge.b, glow))
+	draw_rect(Rect2(Vector2.ZERO, size), fill)
+	var thick := 6.0 if size.y >= 160.0 else 3.0
+	draw_rect(Rect2(Vector2(2, 2), size - Vector2(4, 4)), edge, false, thick)
+	draw_rect(Rect2(Vector2(thick + 4.0, thick + 4.0), size - Vector2(thick + 4.0, thick + 4.0) * 2.0), Color(edge.r, edge.g, edge.b, 0.45), false, 1.5)
 
 
 func set_progress(fraction: float) -> void:
@@ -105,7 +106,7 @@ func set_progress(fraction: float) -> void:
 func pulse() -> void:
 	pivot_offset = size * 0.5
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector2(1.06, 1.06), 0.08)
+	tw.tween_property(self, "scale", Vector2(1.04, 1.04), 0.08)
 	tw.tween_property(self, "scale", Vector2.ONE, 0.14)
 
 
