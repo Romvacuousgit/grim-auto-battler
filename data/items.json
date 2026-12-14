@@ -1,0 +1,1200 @@
+{
+ "version": "proposal-03",
+ "note": "tier arrays are [bronze, silver, gold]; size is slots (1/2/3)",
+ "items": [
+  {
+   "id": "ember_bolt",
+   "name": "Ember Bolt",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    4,
+    4,
+    4
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      6,
+      10,
+      16
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Fed by Tether; plain damage.",
+   "flavor": "A coal thrown by a hand that no longer feels the heat.",
+   "starter": true,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "kindling",
+   "name": "Kindling",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    5,
+    5,
+    5
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "burn",
+     [
+      3,
+      5,
+      8
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Triggers Tinder Sigil.",
+   "flavor": "What the candle gives, the room remembers.",
+   "starter": true,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "cinder_fan",
+   "name": "Cinder Fan",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    6,
+    6,
+    6
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      5,
+      9,
+      14
+     ]
+    ],
+    [
+     "burn",
+     [
+      2,
+      3,
+      5
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Triggers Tinder Sigil.",
+   "flavor": "Ash lifts from the hearth like a held breath.",
+   "starter": true,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "ashen_pyre",
+   "name": "Ashen Pyre",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    8,
+    8,
+    8
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "burn",
+     [
+      8,
+      14,
+      24
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Triggers Tinder Sigil; big Burn for Immolate.",
+   "flavor": "The pyre was lit for someone. It no longer asks who.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "tinder_sigil",
+   "name": "Tinder Sigil",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": null,
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "uncommon",
+   "effects": [],
+   "passives": [
+    [
+     "on_burn_charge",
+     [
+      0.5,
+      1.0,
+      1.5
+     ]
+    ]
+   ],
+   "synergy": "When you apply Burn: adjacent Fire items Charge.",
+   "flavor": "Drawn in soot on the doorframe of a house that burned.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "immolate",
+   "name": "Immolate",
+   "pool": "mage",
+   "size": 3,
+   "cooldown_s": [
+    10,
+    10,
+    9
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "rare",
+   "effects": [
+    [
+     "burn_mult",
+     [
+      2,
+      3,
+      4
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Payoff for Burn; Burn is not consumed.",
+   "flavor": "Everything the flame took, it returns at once.",
+   "starter": false,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  },
+  {
+   "id": "rime_shard",
+   "name": "Rime Shard",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    5,
+    5,
+    5
+   ],
+   "tags": [
+    "Spell",
+    "Frost"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      4,
+      7,
+      11
+     ]
+    ],
+    [
+     "slow",
+     1,
+     [
+      2,
+      3,
+      4
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Slow protects your Shield items from enemy tempo.",
+   "flavor": "Frost grows on the inside of the glass first.",
+   "starter": true,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "cold_snap",
+   "name": "Cold Snap",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    7,
+    7,
+    7
+   ],
+   "tags": [
+    "Spell",
+    "Frost"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "freeze",
+     1,
+     [
+      1,
+      1.5,
+      2
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Triggers Winter Hush.",
+   "flavor": "The bell stops mid-swing. Nothing explains why.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "hoarfrost",
+   "name": "Hoarfrost",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    8,
+    8,
+    8
+   ],
+   "tags": [
+    "Spell",
+    "Frost"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "slow",
+     2,
+     [
+      3,
+      4,
+      5
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Slows two items.",
+   "flavor": "Breath leaves the room slowly, then all at once.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "glacial_tomb",
+   "name": "Glacial Tomb",
+   "pool": "mage",
+   "size": 3,
+   "cooldown_s": [
+    12,
+    12,
+    11
+   ],
+   "tags": [
+    "Spell",
+    "Frost"
+   ],
+   "rarity": "rare",
+   "effects": [
+    [
+     "damage",
+     [
+      8,
+      14,
+      24
+     ]
+    ],
+    [
+     "freeze",
+     2,
+     [
+      2,
+      3,
+      4
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Triggers Winter Hush twice.",
+   "flavor": "A chamber where the dead are kept very still.",
+   "starter": false,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  },
+  {
+   "id": "winters_hush",
+   "name": "Winter's Hush",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": null,
+   "tags": [
+    "Spell",
+    "Frost"
+   ],
+   "rarity": "uncommon",
+   "effects": [],
+   "passives": [
+    [
+     "on_freeze_damage",
+     [
+      3,
+      5,
+      8
+     ]
+    ]
+   ],
+   "synergy": "When you Freeze an item: deal damage.",
+   "flavor": "Silence has a weight. This is its measure.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "seeker",
+   "name": "Seeker",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    3,
+    3,
+    3
+   ],
+   "tags": [
+    "Spell",
+    "Arcane"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      3,
+      5,
+      8
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Fast; good Haste target.",
+   "flavor": "It finds you whether or not you hide.",
+   "starter": true,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "quickening",
+   "name": "Quickening",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    6,
+    6,
+    6
+   ],
+   "tags": [
+    "Spell",
+    "Arcane"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "haste",
+     1,
+     [
+      2,
+      3,
+      4
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Haste another item of yours.",
+   "flavor": "The hour is shortened for you. Someone else pays for it.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "tether",
+   "name": "Tether",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    5,
+    5,
+    5
+   ],
+   "tags": [
+    "Spell",
+    "Arcane"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "charge_adj",
+     [
+      1,
+      1.5,
+      2
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Charge both adjacent items.",
+   "flavor": "A thread, pulled in the dark, and something pulls back.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "echo_glass",
+   "name": "Echo Glass",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    10,
+    8,
+    6
+   ],
+   "tags": [
+    "Spell",
+    "Arcane"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "use_right"
+    ]
+   ],
+   "passives": [],
+   "synergy": "Uses the item on its right (no cooldown reset). Chain depth capped.",
+   "flavor": "It shows what you did a moment ago, and insists.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "orrery",
+   "name": "Orrery",
+   "pool": "mage",
+   "size": 3,
+   "cooldown_s": null,
+   "tags": [
+    "Spell",
+    "Arcane"
+   ],
+   "rarity": "rare",
+   "effects": [],
+   "passives": [
+    [
+     "spell_rate",
+     [
+      1.1,
+      1.15,
+      1.2
+     ]
+    ]
+   ],
+   "synergy": "All other Spell items charge faster.",
+   "flavor": "Small planets turning in a room with no sky.",
+   "starter": false,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  },
+  {
+   "id": "hedge_ward",
+   "name": "Hedge Ward",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": [
+    6,
+    6,
+    6
+   ],
+   "tags": [
+    "Spell",
+    "Ward"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "shield",
+     [
+      8,
+      14,
+      22
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Basic Shield.",
+   "flavor": "Thorn and salt. The old fence still holds.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "bulwark_salt",
+   "name": "Bulwark of Salt",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    8,
+    8,
+    8
+   ],
+   "tags": [
+    "Spell",
+    "Ward"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "shield",
+     [
+      14,
+      24,
+      38
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Large Shield; blocks Burn at 2 per point.",
+   "flavor": "Nothing crosses a line of salt unless it is invited.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "mending_veil",
+   "name": "Mending Veil",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    9,
+    9,
+    9
+   ],
+   "tags": [
+    "Spell",
+    "Ward"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "shield",
+     [
+      8,
+      12,
+      18
+     ]
+    ],
+    [
+     "heal",
+     [
+      4,
+      7,
+      12
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Defensive pair.",
+   "flavor": "Linen drawn over a face that is still breathing.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "last_sigil",
+   "name": "Last Sigil",
+   "pool": "mage",
+   "size": 1,
+   "cooldown_s": null,
+   "tags": [
+    "Spell",
+    "Ward"
+   ],
+   "rarity": "uncommon",
+   "effects": [],
+   "passives": [
+    [
+     "start_shield",
+     [
+      10,
+      18,
+      30
+     ]
+    ]
+   ],
+   "synergy": "Fight-start Shield.",
+   "flavor": "Cut into the threshold, to be read once.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "rusted_dagger",
+   "name": "Rusted Dagger",
+   "pool": "neutral",
+   "size": 1,
+   "cooldown_s": [
+    4,
+    4,
+    4
+   ],
+   "tags": [
+    "Weapon"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      4,
+      7,
+      12
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "It has already been used on someone.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "healing_draught",
+   "name": "Healing Draught",
+   "pool": "neutral",
+   "size": 1,
+   "cooldown_s": [
+    9,
+    9,
+    9
+   ],
+   "tags": [
+    "Potion"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "heal",
+     [
+      8,
+      14,
+      24
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "Bitter, brown, and strangely warm.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "iron_buckler",
+   "name": "Iron Buckler",
+   "pool": "neutral",
+   "size": 1,
+   "cooldown_s": [
+    6,
+    6,
+    6
+   ],
+   "tags": [
+    "Tool"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "shield",
+     [
+      6,
+      10,
+      16
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "Dented by something that did not stop.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "hand_axe",
+   "name": "Hand Axe",
+   "pool": "neutral",
+   "size": 2,
+   "cooldown_s": [
+    6,
+    6,
+    6
+   ],
+   "tags": [
+    "Weapon"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      10,
+      18,
+      30
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "A woodcutter\u2019s tool. The wood is not what it cuts now.",
+   "starter": true,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "tar_pot",
+   "name": "Tar Pot",
+   "pool": "neutral",
+   "size": 2,
+   "cooldown_s": [
+    8,
+    8,
+    8
+   ],
+   "tags": [
+    "Potion",
+    "Fire"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "burn",
+     [
+      4,
+      7,
+      12
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "Pitch for a roof. Pitch for a hanging.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "warden_lantern",
+   "name": "Warden's Lantern",
+   "pool": "neutral",
+   "size": 3,
+   "cooldown_s": [
+    10,
+    10,
+    10
+   ],
+   "tags": [
+    "Tool"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "shield",
+     [
+      12,
+      22,
+      36
+     ]
+    ],
+    [
+     "heal",
+     [
+      6,
+      10,
+      16
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "It lights the road behind you, never the road ahead.",
+   "starter": false,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  },
+  {
+   "id": "heavy_maul",
+   "name": "Heavy Maul",
+   "pool": "neutral",
+   "size": 3,
+   "cooldown_s": [
+    9,
+    9,
+    9
+   ],
+   "tags": [
+    "Weapon"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "damage",
+     [
+      24,
+      42,
+      70
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "Two hands, and a reason not to ask.",
+   "starter": false,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  },
+  {
+   "id": "bone_charm",
+   "name": "Bone Charm",
+   "pool": "neutral",
+   "size": 1,
+   "cooldown_s": null,
+   "tags": [
+    "Charm"
+   ],
+   "rarity": "common",
+   "effects": [],
+   "passives": [
+    [
+     "max_hp",
+     [
+      6,
+      12,
+      20
+     ]
+    ]
+   ],
+   "synergy": "",
+   "flavor": "Someone\u2019s knuckle, strung with care.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "tithe_coin",
+   "name": "Tithe Coin",
+   "pool": "neutral",
+   "size": 1,
+   "cooldown_s": null,
+   "tags": [
+    "Charm"
+   ],
+   "rarity": "common",
+   "effects": [],
+   "passives": [
+    [
+     "win_gold",
+     [
+      3,
+      6,
+      10
+     ]
+    ]
+   ],
+   "synergy": "",
+   "flavor": "Pay the ferryman before you need him.",
+   "starter": false,
+   "price": {
+    "bronze": 12,
+    "silver": 24,
+    "gold": 48
+   }
+  },
+  {
+   "id": "salt_bell",
+   "name": "Salt Bell",
+   "pool": "neutral",
+   "size": 2,
+   "cooldown_s": [
+    9,
+    9,
+    9
+   ],
+   "tags": [
+    "Tool"
+   ],
+   "rarity": "uncommon",
+   "effects": [
+    [
+     "slow",
+     1,
+     [
+      3,
+      4,
+      5
+     ]
+    ],
+    [
+     "shield",
+     [
+      4,
+      8,
+      12
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "",
+   "flavor": "It rings only when something is near.",
+   "starter": false,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "gravewood_wand",
+   "name": "Gravewood Wand",
+   "pool": "mage",
+   "size": 2,
+   "cooldown_s": [
+    4,
+    4,
+    4
+   ],
+   "tags": [
+    "Spell",
+    "Fire"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      5,
+      9,
+      14
+     ]
+    ],
+    [
+     "burn",
+     [
+      2,
+      3,
+      5
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Starter: damage plus a little Burn.",
+   "flavor": "Cut from a tree that grew over a grave.",
+   "starter": true,
+   "price": {
+    "bronze": 24,
+    "silver": 48,
+    "gold": 96
+   }
+  },
+  {
+   "id": "pilgrims_staff",
+   "name": "Pilgrim's Staff",
+   "pool": "mage",
+   "size": 3,
+   "cooldown_s": [
+    5,
+    5,
+    5
+   ],
+   "tags": [
+    "Spell",
+    "Ward"
+   ],
+   "rarity": "common",
+   "effects": [
+    [
+     "damage",
+     [
+      7,
+      12,
+      19
+     ]
+    ],
+    [
+     "shield",
+     [
+      5,
+      9,
+      14
+     ]
+    ]
+   ],
+   "passives": [],
+   "synergy": "Starter: hits and guards; easy to build around.",
+   "flavor": "It has walked further than its owner.",
+   "starter": true,
+   "price": {
+    "bronze": 36,
+    "silver": 72,
+    "gold": 144
+   }
+  }
+ ],
+ "starter_pool": [
+  {
+   "item": "ember_bolt",
+   "tier": "bronze",
+   "slots": 1
+  },
+  {
+   "item": "seeker",
+   "tier": "bronze",
+   "slots": 1
+  },
+  {
+   "item": "rime_shard",
+   "tier": "bronze",
+   "slots": 1
+  },
+  {
+   "item": "kindling",
+   "tier": "bronze",
+   "slots": 1
+  },
+  {
+   "item": "cinder_fan",
+   "tier": "bronze",
+   "slots": 2
+  },
+  {
+   "item": "hand_axe",
+   "tier": "bronze",
+   "slots": 2
+  },
+  {
+   "item": "gravewood_wand",
+   "tier": "bronze",
+   "slots": 2
+  },
+  {
+   "item": "pilgrims_staff",
+   "tier": "bronze",
+   "slots": 3
+  }
+ ]
+}
